@@ -83,3 +83,25 @@ export function saveCurrency(code: string): void {
     // If storage is unavailable, the choice lasts only until the page closes.
   }
 }
+
+// Whether the globe shows more data visualizations, chosen in Settings'
+// Advanced section. Nothing reads it yet.
+const MORE_GLOBE_VISUALIZATIONS_STORAGE_KEY = 'geography-app/more-globe-visualizations'
+
+// Off until the user turns it on.
+export function loadMoreGlobeVisualizations(): boolean {
+  try {
+    return localStorage.getItem(MORE_GLOBE_VISUALIZATIONS_STORAGE_KEY) === 'true'
+  } catch {
+    // Storage can be blocked (e.g. some private browsing modes).
+    return false
+  }
+}
+
+export function saveMoreGlobeVisualizations(isEnabled: boolean): void {
+  try {
+    localStorage.setItem(MORE_GLOBE_VISUALIZATIONS_STORAGE_KEY, String(isEnabled))
+  } catch {
+    // If storage is unavailable, the choice lasts only until the page closes.
+  }
+}

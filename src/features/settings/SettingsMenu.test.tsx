@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadCurrency, type CountryIcon } from '../../shared/settings'
+import { loadCurrency, loadMoreGlobeVisualizations, type CountryIcon } from '../../shared/settings'
 import { QUESTION_IDS, type QuestionId } from '../flashcards/deck'
 import { SettingsMenu } from './SettingsMenu'
 
@@ -104,6 +104,20 @@ describe('SettingsMenu', () => {
     await userEvent.selectOptions(currency, 'CAD')
     expect(currency).toHaveDisplayValue('Canadian dollar (CAD)')
     expect(loadCurrency().code).toBe('CAD')
+  })
+
+  it('saves the more globe data visualizations switch, which starts off', async () => {
+    render(<SavingSettingsMenu learnedQuestionIds={QUESTION_IDS} onSave={vi.fn()} />)
+    const option = screen.getByRole('checkbox', { name: 'Globe: enable more data visualizations' })
+    expect(screen.getByText('Advanced')).toBeInTheDocument()
+    expect(option).not.toBeChecked()
+
+    await userEvent.click(option)
+    expect(option).toBeChecked()
+    expect(loadMoreGlobeVisualizations()).toBe(true)
+    await userEvent.click(option)
+    expect(option).not.toBeChecked()
+    expect(loadMoreGlobeVisualizations()).toBe(false)
   })
 
   it('asks "Are you sure?" before opening the Passport editor, and can be cancelled', async () => {
