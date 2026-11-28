@@ -98,7 +98,7 @@ export function SettingsMenu({
     setCurrencyCode(code)
   }
 
-  // Kept here, like the currency, as nothing else reads it yet.
+  // Kept here, like the currency, as GlobeSettings reads the saved choice itself.
   const [isShowingMoreGlobeVisualizations, setIsShowingMoreGlobeVisualizations] = useState(
     loadMoreGlobeVisualizations,
   )

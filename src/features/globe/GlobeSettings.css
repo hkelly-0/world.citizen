@@ -89,3 +89,8 @@
 .globe-settings__switch[aria-checked='true'] .globe-settings__switch-knob {
   transform: translateX(20px);
 }
+
+/* The switches in the popup, which has its own background. */
+.globe-settings__popup-switches {
+  color: #f2f4f8;
+}

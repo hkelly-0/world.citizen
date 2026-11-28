@@ -1,7 +1,21 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { saveMoreGlobeVisualizations } from '../../shared/settings'
 import { GlobeSettings } from './GlobeSettings'
+
+function renderWithSwitchesOff() {
+  render(
+    <GlobeSettings
+      isShowingRegions={false}
+      onShowRegionsChange={() => {}}
+      isShowingPopulation={false}
+      onShowPopulationChange={() => {}}
+      isShowingIhdi={false}
+      onShowIhdiChange={() => {}}
+    />,
+  )
+}
 
 describe('GlobeSettings', () => {
   it('opens and closes the settings with the gear', async () => {
@@ -89,5 +103,88 @@ describe('GlobeSettings', () => {
     expect(onShowIhdiChange).toHaveBeenCalledWith(true)
     expect(onShowRegionsChange).not.toHaveBeenCalled()
     expect(onShowPopulationChange).not.toHaveBeenCalled()
+  })
+
+  describe('with more data visualizations on in Settings', () => {
+    afterEach(async () => {
+      localStorage.clear()
+      // Leaves the popup's history entry, if a test left it open.
+      if (history.state?.globeSettingsOpen === true) {
+        history.back()
+        await waitFor(() => expect(history.state?.globeSettingsOpen).not.toBe(true))
+      }
+    })
+
+    it('opens the switches in a popup, closed by its Close button', async () => {
+      saveMoreGlobeVisualizations(true)
+      renderWithSwitchesOff()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      const popup = screen.getByRole('dialog', { name: 'Globe settings' })
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Regions' }))
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
+
+      await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('stays open when a switch is flipped', async () => {
+      saveMoreGlobeVisualizations(true)
+      const onShowRegionsChange = vi.fn()
+      render(
+        <GlobeSettings
+          isShowingRegions={false}
+          onShowRegionsChange={onShowRegionsChange}
+          isShowingPopulation={false}
+          onShowPopulationChange={() => {}}
+          isShowingIhdi={false}
+          onShowIhdiChange={() => {}}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      await userEvent.click(screen.getByRole('switch', { name: 'Regions' }))
+      expect(onShowRegionsChange).toHaveBeenCalledWith(true)
+      expect(screen.getByRole('dialog', { name: 'Globe settings' })).toBeInTheDocument()
+    })
+
+    it('closes with Escape', async () => {
+      saveMoreGlobeVisualizations(true)
+      renderWithSwitchesOff()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('closes when the dimmed screen is tapped, but not the card', async () => {
+      saveMoreGlobeVisualizations(true)
+      renderWithSwitchesOff()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      const popup = screen.getByRole('dialog', { name: 'Globe settings' })
+      await userEvent.click(popup)
+      expect(popup).toBeInTheDocument()
+      await userEvent.click(popup.parentElement!)
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('closes with back', async () => {
+      saveMoreGlobeVisualizations(true)
+      renderWithSwitchesOff()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      history.back()
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+  })
+
+  it('opens a panel, not a popup, with more data visualizations off in Settings', async () => {
+    renderWithSwitchesOff()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Globe settings' })).toBeInTheDocument()
   })
 })

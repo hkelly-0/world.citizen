@@ -85,7 +85,8 @@ export function saveCurrency(code: string): void {
 }
 
 // Whether the globe shows more data visualizations, chosen in Settings'
-// Advanced section. Nothing reads it yet.
+// Advanced section. Read straight from storage by GlobeSettings, which opens
+// its switches in a popup when it's on.
 const MORE_GLOBE_VISUALIZATIONS_STORAGE_KEY = 'geography-app/more-globe-visualizations'
 
 // Off until the user turns it on.
