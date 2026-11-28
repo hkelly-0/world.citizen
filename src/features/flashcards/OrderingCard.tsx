@@ -183,7 +183,7 @@ export function OrderingCard({ stat, codes, onFinish }: OrderingCardProps) {
                       <span className="ordering__title">
                         <RangeTitle
                           range={title.range}
-                          suffix={title.isEstimate ? ' (estimated)' : ''}
+                          suffix={title.isEstimate ? ' (est.)' : ''}
                         />
                       </span>
                     )}

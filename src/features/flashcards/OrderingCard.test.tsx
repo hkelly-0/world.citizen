@@ -79,8 +79,8 @@ describe('OrderingCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reveal' }))
     await screen.findByRole('button', { name: 'Next' }, { timeout: 2000 })
 
-    expect(screen.getByText(/\(estimated\)/).closest('.ordering__title')).toHaveTextContent(
-      '6 Ok (estimated)',
+    expect(screen.getByText(/\(est\.\)/).closest('.ordering__title')).toHaveTextContent(
+      '6 Ok (est.)',
     )
   })
 })
