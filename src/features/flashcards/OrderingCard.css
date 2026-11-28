@@ -1,9 +1,9 @@
 /* The tiles, with the arrow and its labels in a column on their right. The
-   tiles take 4 of the 6 shares of the width the arrow leaves (so 2/3 of it),
-   with a share of empty space either side, keeping the two centred. */
+   tiles take 10 of the 13 shares of the width the arrow leaves, with 2 shares
+   of empty space on their left and 1 on the arrow's right. */
 .ordering__body {
   display: grid;
-  grid-template-columns: 1fr 4fr auto 1fr;
+  grid-template-columns: 2fr 10fr auto 1fr;
 }
 
 .ordering__list {
