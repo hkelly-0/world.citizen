@@ -95,7 +95,7 @@
   color: #f2f4f8;
 }
 
-/* Above the popup's heatmap switches (IHDI, Population, and Area): a thin
+/* Above the popup's heatmap switches (Area, Population, and IHDI): a thin
    line across the popup splits them from the switches above, with the
    subtitle under it, a little bolder than the switches' labels. */
 .globe-settings__subtitle {

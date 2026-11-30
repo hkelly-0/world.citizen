@@ -139,18 +139,6 @@ export function GlobeSettings({
             </label>
             {lightsSwitch('Population Density Lights')}
             <h3 className="globe-settings__subtitle">Heatmaps</h3>
-            {ihdiSwitch}
-            <label className="globe-settings__row">
-              Population
-              <button
-                className="globe-settings__switch"
-                role="switch"
-                aria-checked={isShowingPopulationHeatmap}
-                onClick={() => onShowPopulationHeatmapChange(!isShowingPopulationHeatmap)}
-              >
-                <span className="globe-settings__switch-knob" />
-              </button>
-            </label>
             <label className="globe-settings__row">
               Area
               <button
@@ -162,6 +150,18 @@ export function GlobeSettings({
                 <span className="globe-settings__switch-knob" />
               </button>
             </label>
+            <label className="globe-settings__row">
+              Population
+              <button
+                className="globe-settings__switch"
+                role="switch"
+                aria-checked={isShowingPopulationHeatmap}
+                onClick={() => onShowPopulationHeatmapChange(!isShowingPopulationHeatmap)}
+              >
+                <span className="globe-settings__switch-knob" />
+              </button>
+            </label>
+            {ihdiSwitch}
           </div>
         </Popup>
       )}
