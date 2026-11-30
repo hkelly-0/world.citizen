@@ -15,7 +15,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson'
 import { loadCountryShapes, wholeCountryGeometry } from '../../shared/countries'
 import { countryFacts } from '../../shared/countryFacts'
-import { POPULATION_RANGES } from '../../shared/statRanges'
+import { AREA_RANGES, POPULATION_RANGES, type StatRange } from '../../shared/statRanges'
 import groupColoursJson from '../../data/countryGroupColours.json'
 import {
   borderLineFeatures,
@@ -127,18 +127,6 @@ const IHDI_MIDDLE_COLOR = '#ffe135'
 const IHDI_HIGH_COLOR = '#1fb141'
 const IHDI_OPACITY = 0.5
 
-// The area colours (the globe popup's Area switch) use the IHDI's colours,
-// smallest to largest, spaced evenly over each value's log10 so every tenfold
-// step looks the same, as areas range from the Vatican to Russia. Same
-// opacity as the IHDI.
-const LOG_HEATMAP_COLORS = [
-  IHDI_LOWEST_COLOR,
-  IHDI_LOW_COLOR,
-  IHDI_ORANGE_COLOR,
-  IHDI_MIDDLE_COLOR,
-  IHDI_HIGH_COLOR,
-]
-
 // The population colours (the globe popup's Population switch): one flat
 // colour per range in POPULATION_RANGES, smallest to largest, from orange
 // through yellow, green, and blue to dark magenta, chosen by hand. Mostly at
@@ -152,6 +140,19 @@ const POPULATION_RANGE_COLORS = [
   'hsl(208, 100%, 52%)',
   'hsl(250, 95%, 55%)',
   'hsl(295, 95%, 35%)',
+]
+
+// The area colours (the globe popup's Area switch): one flat colour per range
+// in AREA_RANGES, smallest to largest, from light blue through purple,
+// magenta, red, and orange to yellow, chosen by hand. Same opacity as the
+// IHDI.
+const AREA_RANGE_COLORS = [
+  'hsl(206, 100%, 70%)',
+  'hsl(255, 100%, 70%)',
+  'hsl(299, 100%, 65%)',
+  'hsl(0, 100%, 70%)',
+  'hsl(30, 95%, 60%)',
+  'hsl(55, 95%, 55%)',
 ]
 
 // The map is a globe when zoomed out and blends into a flat map between these
@@ -179,32 +180,19 @@ const IHDI_VALUES = Object.values(countryFacts).flatMap(
 const LOWEST_IHDI = Math.min(...IHDI_VALUES)
 const HIGHEST_IHDI = Math.max(...IHDI_VALUES)
 
-const AREAS = Object.values(countryFacts).map((facts) => facts.areaKm2)
-
-// A fill colour for each country's population range: MapLibre's "step" gives
-// the first colour below the second range's minimum, the second colour from
-// there to the third range's minimum, and so on.
-function populationRangeColor(): ExpressionSpecification {
-  if (POPULATION_RANGE_COLORS.length !== POPULATION_RANGES.length) {
-    throw new Error('POPULATION_RANGE_COLORS needs one colour per population range')
+// A fill colour for each country's range of a feature property, one colour
+// per range: MapLibre's "step" gives the first colour below the second range's
+// minimum, the second colour from there to the third range's minimum, and so on.
+function rangeColor(
+  property: string,
+  ranges: StatRange[],
+  colors: string[],
+): ExpressionSpecification {
+  if (colors.length !== ranges.length) {
+    throw new Error(`The ${property} heatmap needs one colour per range`)
   }
-  const stops = POPULATION_RANGES.slice(1).flatMap((range, index) => [
-    range.min,
-    POPULATION_RANGE_COLORS[index + 1],
-  ])
-  return ['step', ['get', 'population'], POPULATION_RANGE_COLORS[0], ...stops]
-}
-
-// A fill colour that runs through LOG_HEATMAP_COLORS over the log10 of a
-// feature property, from the smallest to the largest of the given values.
-function logHeatmapColor(property: string, values: number[]): ExpressionSpecification {
-  const lowestLog = Math.log10(Math.min(...values))
-  const highestLog = Math.log10(Math.max(...values))
-  const stops = LOG_HEATMAP_COLORS.flatMap((color, index) => [
-    lowestLog + ((highestLog - lowestLog) * index) / (LOG_HEATMAP_COLORS.length - 1),
-    color,
-  ])
-  return ['interpolate', ['linear'], ['log10', ['get', property]], ...stops]
+  const stops = ranges.slice(1).flatMap((range, index) => [range.min, colors[index + 1]])
+  return ['step', ['get', property], colors[0], ...stops]
 }
 
 // MapLibre needs GeoJSON. Each feature's id is its index in COUNTRY_SHAPES, so
@@ -399,7 +387,7 @@ const MAP_STYLE: StyleSpecification = {
       layout: { visibility: 'none' },
       filter: ['has', 'population'],
       paint: {
-        'fill-color': populationRangeColor(),
+        'fill-color': rangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS),
         'fill-opacity': IHDI_OPACITY,
       },
     },
@@ -411,7 +399,7 @@ const MAP_STYLE: StyleSpecification = {
       layout: { visibility: 'none' },
       filter: ['has', 'areaKm2'],
       paint: {
-        'fill-color': logHeatmapColor('areaKm2', AREAS),
+        'fill-color': rangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS),
         'fill-opacity': IHDI_OPACITY,
       },
     },
