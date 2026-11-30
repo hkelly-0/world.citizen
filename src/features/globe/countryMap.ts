@@ -126,6 +126,12 @@ const IHDI_LOW_COLOR = '#e5262b'
 const IHDI_MIDDLE_COLOR = '#ffe135'
 const IHDI_HIGH_COLOR = '#1fb141'
 const IHDI_OPACITY = 0.5
+// While a data fill (IHDI, population, or area) is on, a hovered or selected
+// country is highlighted like a region with Regions on: its own colour gets
+// stronger, by the same steps as the group tint, instead of the white or
+// yellow overlay, which muddies the fill's colour.
+const DATA_FILL_HOVERED_OPACITY = IHDI_OPACITY + (GROUP_HOVERED_OPACITY - GROUP_OPACITY)
+const DATA_FILL_SELECTED_OPACITY = IHDI_OPACITY + (GROUP_SELECTED_OPACITY - GROUP_OPACITY)
 
 // The population colours (the globe popup's Population switch): one flat
 // colour per range in POPULATION_RANGES, smallest to largest, from orange
@@ -193,6 +199,59 @@ function rangeColor(
   }
   const stops = ranges.slice(1).flatMap((range, index) => [range.min, colors[index + 1]])
   return ['step', ['get', property], colors[0], ...stops]
+}
+
+// The data fill layers and the countries each one colours (its filter). A
+// country a shown data fill leaves out (e.g. one with no IHDI) keeps the
+// usual overlay highlight, so it can still be seen to be selected.
+const DATA_FILL_LAYERS: { id: string; filter: ExpressionSpecification }[] = [
+  { id: 'country-ihdi', filter: ['!=', ['get', 'ihdi'], null] },
+  { id: 'country-population', filter: ['has', 'population'] },
+  { id: 'country-area', filter: ['has', 'areaKm2'] },
+]
+
+function dataFillFilter(layerId: string): ExpressionSpecification {
+  const layer = DATA_FILL_LAYERS.find((dataFill) => dataFill.id === layerId)
+  if (layer === undefined) throw new Error(`${layerId} is not a data fill layer`)
+  return layer.filter
+}
+
+// A data fill's opacity, stronger for the hovered and selected country.
+const DATA_FILL_OPACITY: ExpressionSpecification = [
+  'case',
+  ['boolean', ['feature-state', 'selected'], false],
+  DATA_FILL_SELECTED_OPACITY,
+  ['boolean', ['feature-state', 'hovered'], false],
+  DATA_FILL_HOVERED_OPACITY,
+  IHDI_OPACITY,
+]
+
+// The "country-fills" overlay's opacity. `coloredByDataFill` matches the
+// countries a shown data fill colours (null when none is shown): those get
+// no hover or selection overlay, as the data fill highlights them itself.
+function countryFillsOpacity(
+  coloredByDataFill: ExpressionSpecification | null,
+): ExpressionSpecification {
+  const selectedOpacity: ExpressionSpecification | number =
+    coloredByDataFill === null ? SELECTED_OPACITY : ['case', coloredByDataFill, 0, SELECTED_OPACITY]
+  const hoveredOpacity: ExpressionSpecification | number =
+    coloredByDataFill === null ? HOVERED_OPACITY : ['case', coloredByDataFill, 0, HOVERED_OPACITY]
+  return [
+    'case',
+    ['boolean', ['feature-state', 'correct'], false],
+    ANSWER_OPACITY,
+    ['boolean', ['feature-state', 'wrong'], false],
+    // "wrongFadeIn" (0 to 1) lets the red fade in; MapLibre doesn't
+    // animate feature-state changes itself.
+    ['*', ANSWER_OPACITY, ['coalesce', ['feature-state', 'wrongFadeIn'], 1]],
+    ['boolean', ['feature-state', 'highlighted'], false],
+    HIGHLIGHTED_OPACITY,
+    ['boolean', ['feature-state', 'selected'], false],
+    selectedOpacity,
+    ['boolean', ['feature-state', 'hovered'], false],
+    hoveredOpacity,
+    0,
+  ]
 }
 
 // MapLibre needs GeoJSON. Each feature's id is its index in COUNTRY_SHAPES, so
@@ -359,7 +418,7 @@ const MAP_STYLE: StyleSpecification = {
       type: 'fill',
       source: 'countries',
       layout: { visibility: 'none' },
-      filter: ['!=', ['get', 'ihdi'], null],
+      filter: dataFillFilter('country-ihdi'),
       paint: {
         'fill-color': [
           'interpolate',
@@ -376,7 +435,7 @@ const MAP_STYLE: StyleSpecification = {
           HIGHEST_IHDI,
           IHDI_HIGH_COLOR,
         ],
-        'fill-opacity': IHDI_OPACITY,
+        'fill-opacity': DATA_FILL_OPACITY,
       },
     },
     {
@@ -385,10 +444,10 @@ const MAP_STYLE: StyleSpecification = {
       type: 'fill',
       source: 'countries',
       layout: { visibility: 'none' },
-      filter: ['has', 'population'],
+      filter: dataFillFilter('country-population'),
       paint: {
         'fill-color': rangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS),
-        'fill-opacity': IHDI_OPACITY,
+        'fill-opacity': DATA_FILL_OPACITY,
       },
     },
     {
@@ -397,10 +456,10 @@ const MAP_STYLE: StyleSpecification = {
       type: 'fill',
       source: 'countries',
       layout: { visibility: 'none' },
-      filter: ['has', 'areaKm2'],
+      filter: dataFillFilter('country-area'),
       paint: {
         'fill-color': rangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS),
-        'fill-opacity': IHDI_OPACITY,
+        'fill-opacity': DATA_FILL_OPACITY,
       },
     },
     {
@@ -432,22 +491,7 @@ const MAP_STYLE: StyleSpecification = {
           SELECTED_COLOR,
           HOVERED_COLOR,
         ],
-        'fill-opacity': [
-          'case',
-          ['boolean', ['feature-state', 'correct'], false],
-          ANSWER_OPACITY,
-          ['boolean', ['feature-state', 'wrong'], false],
-          // "wrongFadeIn" (0 to 1) lets the red fade in; MapLibre doesn't
-          // animate feature-state changes itself.
-          ['*', ANSWER_OPACITY, ['coalesce', ['feature-state', 'wrongFadeIn'], 1]],
-          ['boolean', ['feature-state', 'highlighted'], false],
-          HIGHLIGHTED_OPACITY,
-          ['boolean', ['feature-state', 'selected'], false],
-          SELECTED_OPACITY,
-          ['boolean', ['feature-state', 'hovered'], false],
-          HOVERED_OPACITY,
-          0,
-        ],
+        'fill-opacity': countryFillsOpacity(null),
       },
     },
     {
@@ -519,17 +563,30 @@ export function setGroupTintShown(map: MapLibreMap, shown: boolean) {
 
 // Shows or hides the fills coloured by each country's IHDI.
 export function setIhdiShown(map: MapLibreMap, shown: boolean) {
-  map.setLayoutProperty('country-ihdi', 'visibility', shown ? 'visible' : 'none')
+  setDataFillShown(map, 'country-ihdi', shown)
 }
 
 // Shows or hides the fills coloured by each country's population.
 export function setPopulationHeatmapShown(map: MapLibreMap, shown: boolean) {
-  map.setLayoutProperty('country-population', 'visibility', shown ? 'visible' : 'none')
+  setDataFillShown(map, 'country-population', shown)
 }
 
 // Shows or hides the fills coloured by each country's area.
 export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
-  map.setLayoutProperty('country-area', 'visibility', shown ? 'visible' : 'none')
+  setDataFillShown(map, 'country-area', shown)
+}
+
+// Shows or hides a data fill layer, then takes the hover and selection
+// overlay off the countries that any shown data fill colours, as those
+// highlight them themselves (DATA_FILL_OPACITY).
+function setDataFillShown(map: MapLibreMap, layerId: string, shown: boolean) {
+  map.setLayoutProperty(layerId, 'visibility', shown ? 'visible' : 'none')
+  const shownFilters = DATA_FILL_LAYERS.filter(
+    (dataFill) => map.getLayoutProperty(dataFill.id, 'visibility') === 'visible',
+  ).map((dataFill) => dataFill.filter)
+  const coloredByDataFill: ExpressionSpecification | null =
+    shownFilters.length === 0 ? null : ['any', ...shownFilters]
+  map.setPaintProperty('country-fills', 'fill-opacity', countryFillsOpacity(coloredByDataFill))
 }
 
 // Dims the satellite imagery and darkens the ocean, or undoes both. The globe
