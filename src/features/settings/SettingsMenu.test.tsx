@@ -120,6 +120,22 @@ describe('SettingsMenu', () => {
     expect(loadExtraGlobeDataLayers()).toBe(false)
   })
 
+  it('says where to find the extra globe data layers when turning them on, not off', async () => {
+    render(<SavingSettingsMenu learnedQuestionIds={QUESTION_IDS} onSave={vi.fn()} />)
+    const option = screen.getByRole('checkbox', { name: 'Globe: show extra data layers' })
+
+    await userEvent.click(option)
+    const popup = screen.getByRole('dialog', { name: 'Enabled' })
+    expect(popup).toHaveTextContent(
+      'On the Globe page, open Extra Data Layer options by tapping the gear icon.',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(option)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('asks "Are you sure?" before opening the Passport editor, and can be cancelled', async () => {
     const onEditPassport = vi.fn()
     render(

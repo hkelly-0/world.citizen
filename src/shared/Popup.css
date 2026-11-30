@@ -40,6 +40,12 @@
   font-size: 1.7rem;
 }
 
+/* A sentence under the title, e.g. the notice after turning on Settings'
+   extra globe data layers. */
+.popup__text {
+  margin: 0;
+}
+
 .popup--confirmation .popup__title {
   text-align: center;
 }

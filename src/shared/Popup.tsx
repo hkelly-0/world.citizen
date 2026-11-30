@@ -8,7 +8,7 @@ import './Popup.css'
 // "End game?", "Exit tutorial?") centres its title. The score in Name every
 // country ("You win", or after Give up) has a larger green title. Given
 // onDismiss, tapping the dimmed screen around the card or pressing Escape calls
-// it (the globe settings).
+// it (the globe settings, and the notice after turning on the extra data layers).
 export function Popup({
   title,
   isConfirmation = false,

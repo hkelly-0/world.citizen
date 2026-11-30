@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BackButton } from '../../shared/BackButton'
+import { Popup } from '../../shared/Popup'
 import { SwitchRow } from '../../shared/SwitchRow'
 import { CURRENCIES } from '../../shared/currencies'
 import {
@@ -101,10 +102,14 @@ export function SettingsMenu({
   // Kept here, like the currency, as GlobeSettings reads the saved choice itself.
   const [isShowingExtraGlobeDataLayers, setIsShowingExtraGlobeDataLayers] =
     useState(loadExtraGlobeDataLayers)
+  // Turning the extra data layers on says where to find them. The popup has no
+  // history entry, so back leaves the Settings screen with it.
+  const [isShowingExtraLayersNotice, setIsShowingExtraLayersNotice] = useState(false)
 
   function toggleExtraGlobeDataLayers() {
     saveExtraGlobeDataLayers(!isShowingExtraGlobeDataLayers)
     setIsShowingExtraGlobeDataLayers(!isShowingExtraGlobeDataLayers)
+    if (!isShowingExtraGlobeDataLayers) setIsShowingExtraLayersNotice(true)
   }
 
   function toggle(id: QuestionId) {
@@ -242,6 +247,17 @@ export function SettingsMenu({
             </div>
           </section>
         </>
+      )}
+      {isShowingExtraLayersNotice && (
+        <Popup
+          title="Enabled"
+          buttons={[{ label: 'Close', onClick: () => setIsShowingExtraLayersNotice(false) }]}
+          onDismiss={() => setIsShowingExtraLayersNotice(false)}
+        >
+          <p className="popup__text">
+            On the Globe page, open Extra Data Layer options by tapping the gear icon.
+          </p>
+        </Popup>
       )}
     </main>
   )
