@@ -15,7 +15,12 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson'
 import { loadCountryShapes, wholeCountryGeometry } from '../../shared/countries'
 import { countryFacts } from '../../shared/countryFacts'
-import { AREA_RANGES, POPULATION_RANGES, type StatRange } from '../../shared/statRanges'
+import {
+  AREA_RANGES,
+  IHDI_RANGES,
+  POPULATION_RANGES,
+  type StatRange,
+} from '../../shared/statRanges'
 import groupColoursJson from '../../data/countryGroupColours.json'
 import {
   borderLineFeatures,
@@ -113,32 +118,36 @@ const FULL_SATELLITE_BRIGHTNESS = 1
 const POPULATION_BORDER_OPACITY = 0.6
 const FULL_BORDER_OPACITY = 1
 
-// The IHDI colours (the globe screen's IHDI setting): the lowest value is a
-// dark reddish purple, fading through red at IHDI_RED_VALUE, orange midway
-// between red and yellow, and yellow at IHDI_YELLOW_VALUE, to green at the
-// highest value.
-// These are raw IHDIs: the app shows them multiplied by 10, as 4.0 and 7.5.
-const IHDI_RED_VALUE = 0.4
-const IHDI_YELLOW_VALUE = 0.75
-const IHDI_ORANGE_COLOR = '#ff8c1a'
-const IHDI_LOWEST_COLOR = '#6b0f4e'
-const IHDI_LOW_COLOR = '#e5262b'
-const IHDI_MIDDLE_COLOR = '#ffe135'
-const IHDI_HIGH_COLOR = '#1fb141'
-const IHDI_OPACITY = 0.5
+// The IHDI colours (the globe screen's IHDI setting): one colour per range in
+// IHDI_RANGES, lowest to highest, from dark reddish purple through red,
+// orange, and yellow to green. Taken from the earlier smooth gradient at the
+// IHDI each range is named after (0.2 for "2", and so on), so the top ranges,
+// past that gradient's green end, share its green.
+const IHDI_RANGE_COLORS = [
+  '#6b0f4e',
+  '#9f193f',
+  '#e5262b',
+  '#f46021',
+  '#ff981e',
+  '#ffc92d',
+  '#bed338',
+  '#3db73f',
+  '#1fb141',
+]
+// Every heatmap's opacity, for a country neither hovered nor selected.
+const DATA_FILL_BASE_OPACITY = 0.5
 // While a data fill (IHDI, population, or area) is on, a hovered or selected
 // country is highlighted like a region with Regions on: its own colour gets
 // stronger, by the same steps as the group tint, instead of the white or
 // yellow overlay, which muddies the fill's colour.
-const DATA_FILL_HOVERED_OPACITY = IHDI_OPACITY + (GROUP_HOVERED_OPACITY - GROUP_OPACITY)
-const DATA_FILL_SELECTED_OPACITY = IHDI_OPACITY + (GROUP_SELECTED_OPACITY - GROUP_OPACITY)
+const DATA_FILL_HOVERED_OPACITY = DATA_FILL_BASE_OPACITY + (GROUP_HOVERED_OPACITY - GROUP_OPACITY)
+const DATA_FILL_SELECTED_OPACITY = DATA_FILL_BASE_OPACITY + (GROUP_SELECTED_OPACITY - GROUP_OPACITY)
 
 // The population colours (the globe popup's Population switch): one flat
 // colour per range in POPULATION_RANGES, smallest to largest, from orange
 // through yellow, green, and blue to dark magenta, chosen by hand. Mostly at
 // the Regions colours' saturation and lightness (countryGroupColours.json),
-// darkening for the largest ranges. Same opacity as the IHDI. Blended
-// between ranges while Round to Ranges is off (smoothRangeColor).
+// darkening for the largest ranges.
 const POPULATION_RANGE_COLORS = [
   'hsl(31, 95%, 55%)',
   'hsl(60, 95%, 55%)',
@@ -151,8 +160,7 @@ const POPULATION_RANGE_COLORS = [
 
 // The area colours (the globe popup's Area switch): one flat colour per range
 // in AREA_RANGES, smallest to largest, from light blue through purple,
-// magenta, red, and orange to yellow, chosen by hand. Same opacity as the
-// IHDI. Blended between ranges while Round to Ranges is off (smoothRangeColor).
+// magenta, red, and orange to yellow, chosen by hand.
 const AREA_RANGE_COLORS = [
   'hsl(206, 100%, 70%)',
   'hsl(255, 100%, 70%)',
@@ -179,75 +187,119 @@ export const COUNTRY_SHAPES = loadCountryShapes()
 // scripts/make-country-group-colours.mjs.
 const GROUP_COLOURS: Record<string, string> = groupColoursJson
 
-// The ends of the IHDI colour scale. Estimated values fall within the real ones
-// today, but are included so a future estimate can't fall off the scale.
-const IHDI_VALUES = Object.values(countryFacts).flatMap(
-  (facts) => facts.ihdi ?? facts.ihdiEstimate ?? [],
-)
-const LOWEST_IHDI = Math.min(...IHDI_VALUES)
-const HIGHEST_IHDI = Math.max(...IHDI_VALUES)
-
-// A fill colour for each country's range of a feature property, one colour
-// per range: MapLibre's "step" gives the first colour below the second range's
-// minimum, the second colour from there to the third range's minimum, and so on.
-function rangeColor(
-  property: string,
-  ranges: StatRange[],
-  colors: string[],
-): ExpressionSpecification {
-  if (colors.length !== ranges.length) {
-    throw new Error(`The ${property} heatmap needs one colour per range`)
-  }
-  const stops = ranges.slice(1).flatMap((range, index) => [range.min, colors[index + 1]])
-  return ['step', ['get', property], colors[0], ...stops]
+// A heatmap (the globe popup's Area, Population, and IHDI switches): a fill
+// layer colouring each country by a feature property, with one hand-picked
+// colour per range. Rounded (setHeatmapsRounded), a country gets its range's
+// colour; otherwise the colours blend, each exact at its `colorsExactAt` value.
+type Heatmap = {
+  layerId: string
+  property: 'areaKm2' | 'population' | 'ihdi'
+  // The countries the heatmap colours. A country a shown heatmap leaves out
+  // (e.g. one with no IHDI) keeps the usual overlay highlight, so it can
+  // still be seen to be selected.
+  filter: ExpressionSpecification
+  ranges: StatRange[]
+  colors: string[]
+  colorsExactAt: number[]
+  // How the colours blend between their colorsExactAt values.
+  scale: 'log' | 'linear'
 }
 
-// A smooth fill colour for a country's feature property, used while the globe
-// popup's Round to Ranges switch is off (setHeatmapsRounded). Colours blend on
-// a log scale, as the ranges grow about tenfold each. Each range's colour is
-// exact at its geometric middle, so a boundary is a blend of the colours either
-// side; the open-ended first and last ranges have no middle, so their colours
-// are exact at the smallest and largest country's value.
-function smoothRangeColor(
-  property: 'population' | 'areaKm2',
-  ranges: StatRange[],
-  colors: string[],
-): ExpressionSpecification {
-  if (colors.length !== ranges.length) {
-    throw new Error(`The ${property} heatmap needs one colour per range`)
-  }
+// Where each colour of a log-scale heatmap is exact: at its range's geometric
+// middle, so a boundary is a blend of the colours either side. The open-ended
+// first and last ranges have no middle, so their colours are exact at the
+// smallest and largest country's value.
+function logRangeMiddles(property: 'areaKm2' | 'population', ranges: StatRange[]): number[] {
   const values = Object.values(countryFacts).map((facts) => facts[property])
   const smallest = Math.min(...values)
   const largest = Math.max(...values)
-  const exactAt = ranges.map((range, index) => {
+  return ranges.map((range, index) => {
     if (index === 0) return smallest
     if (index === ranges.length - 1) return largest
     return Math.sqrt(range.min * ranges[index + 1].min)
   })
-  // MapLibre needs the stops in increasing order, which a new smallest or
-  // largest country could break.
-  for (let index = 1; index < exactAt.length; index++) {
-    if (exactAt[index] <= exactAt[index - 1]) {
-      throw new Error(`The ${property} heatmap's smooth colour stops are out of order`)
-    }
-  }
-  const stops = exactAt.flatMap((value, index) => [Math.log(value), colors[index]])
-  return ['interpolate', ['linear'], ['ln', ['get', property]], ...stops]
 }
 
-// The data fill layers and the countries each one colours (its filter). A
-// country a shown data fill leaves out (e.g. one with no IHDI) keeps the
-// usual overlay highlight, so it can still be seen to be selected.
-const DATA_FILL_LAYERS: { id: string; filter: ExpressionSpecification }[] = [
-  { id: 'country-ihdi', filter: ['!=', ['get', 'ihdi'], null] },
-  { id: 'country-population', filter: ['has', 'population'] },
-  { id: 'country-area', filter: ['has', 'areaKm2'] },
-]
+// Area and population blend on a log scale, as their ranges grow about
+// tenfold each.
+const AREA_HEATMAP: Heatmap = {
+  layerId: 'country-area',
+  property: 'areaKm2',
+  filter: ['has', 'areaKm2'],
+  ranges: AREA_RANGES,
+  colors: AREA_RANGE_COLORS,
+  colorsExactAt: logRangeMiddles('areaKm2', AREA_RANGES),
+  scale: 'log',
+}
+const POPULATION_HEATMAP: Heatmap = {
+  layerId: 'country-population',
+  property: 'population',
+  filter: ['has', 'population'],
+  ranges: POPULATION_RANGES,
+  colors: POPULATION_RANGE_COLORS,
+  colorsExactAt: logRangeMiddles('population', POPULATION_RANGES),
+  scale: 'log',
+}
+// The IHDI blends on a linear scale. Its ranges are bands of the IHDI rounded
+// to one decimal, so each colour is exact at the IHDI its range is named
+// after: its bound divided by 10 (see IHDI_RANGES). Countries with no IHDI
+// carry null and are left out.
+const IHDI_HEATMAP: Heatmap = {
+  layerId: 'country-ihdi',
+  property: 'ihdi',
+  filter: ['!=', ['get', 'ihdi'], null],
+  ranges: IHDI_RANGES,
+  colors: IHDI_RANGE_COLORS,
+  colorsExactAt: IHDI_RANGES.map((range) => Number(range.bound) / 10),
+  scale: 'linear',
+}
+const HEATMAPS = [AREA_HEATMAP, POPULATION_HEATMAP, IHDI_HEATMAP]
 
-function dataFillFilter(layerId: string): ExpressionSpecification {
-  const layer = DATA_FILL_LAYERS.find((dataFill) => dataFill.id === layerId)
-  if (layer === undefined) throw new Error(`${layerId} is not a data fill layer`)
-  return layer.filter
+for (const heatmap of HEATMAPS) {
+  if (heatmap.colors.length !== heatmap.ranges.length) {
+    throw new Error(`The ${heatmap.property} heatmap needs one colour per range`)
+  }
+  // MapLibre needs the stops in increasing order, which a new smallest or
+  // largest country could break.
+  for (let index = 1; index < heatmap.colorsExactAt.length; index++) {
+    if (!(heatmap.colorsExactAt[index] > heatmap.colorsExactAt[index - 1])) {
+      throw new Error(`The ${heatmap.property} heatmap's smooth colour stops are out of order`)
+    }
+  }
+}
+
+// A heatmap's fill colour. Rounded, MapLibre's "step" gives the first colour
+// below the second range's minimum, the second colour from there to the third
+// range's minimum, and so on. Otherwise "interpolate" blends the colours.
+function heatmapColor(heatmap: Heatmap, rounded: boolean): ExpressionSpecification {
+  const { property, ranges, colors, colorsExactAt, scale } = heatmap
+  if (rounded) {
+    const stops = ranges.slice(1).flatMap((range, index) => [range.min, colors[index + 1]])
+    return ['step', ['get', property], colors[0], ...stops]
+  }
+  if (scale === 'log') {
+    const stops = colorsExactAt.flatMap((value, index) => [Math.log(value), colors[index]])
+    return ['interpolate', ['linear'], ['ln', ['get', property]], ...stops]
+  }
+  const stops = colorsExactAt.flatMap((value, index) => [value, colors[index]])
+  return ['interpolate', ['linear'], ['get', property], ...stops]
+}
+
+// A heatmap's layer, hidden until setHeatmapShown shows it, and rounded, as
+// the Round to Ranges switch starts on. Placed above the group tint (added
+// under the heatmaps by styleWithGroups) and under the lights and highlights.
+function heatmapLayer(heatmap: Heatmap): LayerSpecification {
+  return {
+    id: heatmap.layerId,
+    type: 'fill',
+    source: 'countries',
+    layout: { visibility: 'none' },
+    filter: heatmap.filter,
+    paint: {
+      'fill-color': heatmapColor(heatmap, true),
+      'fill-opacity': DATA_FILL_OPACITY,
+    },
+  }
 }
 
 // A data fill's opacity, stronger for the hovered and selected country.
@@ -257,7 +309,7 @@ const DATA_FILL_OPACITY: ExpressionSpecification = [
   DATA_FILL_SELECTED_OPACITY,
   ['boolean', ['feature-state', 'hovered'], false],
   DATA_FILL_HOVERED_OPACITY,
-  IHDI_OPACITY,
+  DATA_FILL_BASE_OPACITY,
 ]
 
 // The "country-fills" overlay's opacity. `coloredByDataFill` matches the
@@ -445,57 +497,10 @@ const MAP_STYLE: StyleSpecification = {
   layers: [
     { id: 'ocean', type: 'background', paint: { 'background-color': OCEAN_COLOR } },
     { id: 'satellite-imagery', type: 'raster', source: 'satellite' },
-    {
-      // Hidden until setIhdiShown shows it. Above the group tint (added under
-      // this layer by styleWithGroups) and under the lights and highlights.
-      id: 'country-ihdi',
-      type: 'fill',
-      source: 'countries',
-      layout: { visibility: 'none' },
-      filter: dataFillFilter('country-ihdi'),
-      paint: {
-        'fill-color': [
-          'interpolate',
-          ['linear'],
-          ['get', 'ihdi'],
-          LOWEST_IHDI,
-          IHDI_LOWEST_COLOR,
-          IHDI_RED_VALUE,
-          IHDI_LOW_COLOR,
-          (IHDI_RED_VALUE + IHDI_YELLOW_VALUE) / 2,
-          IHDI_ORANGE_COLOR,
-          IHDI_YELLOW_VALUE,
-          IHDI_MIDDLE_COLOR,
-          HIGHEST_IHDI,
-          IHDI_HIGH_COLOR,
-        ],
-        'fill-opacity': DATA_FILL_OPACITY,
-      },
-    },
-    {
-      // Hidden until setPopulationHeatmapShown shows it. Placed like the IHDI.
-      id: 'country-population',
-      type: 'fill',
-      source: 'countries',
-      layout: { visibility: 'none' },
-      filter: dataFillFilter('country-population'),
-      paint: {
-        'fill-color': rangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS),
-        'fill-opacity': DATA_FILL_OPACITY,
-      },
-    },
-    {
-      // Hidden until setAreaHeatmapShown shows it. Placed like the IHDI.
-      id: 'country-area',
-      type: 'fill',
-      source: 'countries',
-      layout: { visibility: 'none' },
-      filter: dataFillFilter('country-area'),
-      paint: {
-        'fill-color': rangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS),
-        'fill-opacity': DATA_FILL_OPACITY,
-      },
-    },
+    // Only one is shown at a time (turnOffOtherFills in GlobeView.tsx).
+    heatmapLayer(AREA_HEATMAP),
+    heatmapLayer(POPULATION_HEATMAP),
+    heatmapLayer(IHDI_HEATMAP),
     {
       // Hidden (so no tiles load) until setPopulationShown shows it.
       id: 'population-lights',
@@ -595,49 +600,37 @@ export function setGroupTintShown(map: MapLibreMap, shown: boolean) {
   map.setLayoutProperty('country-groups', 'visibility', shown ? 'visible' : 'none')
 }
 
-// Colours the population and area fills flat by range (rounded, as the map
-// starts), or smoothly between the ranges' colours (smoothRangeColor). The
-// IHDI fill is always smooth.
+// Colours every heatmap flat by range (rounded, as the map starts), or
+// smoothly between the ranges' colours.
 export function setHeatmapsRounded(map: MapLibreMap, rounded: boolean) {
-  map.setPaintProperty(
-    'country-population',
-    'fill-color',
-    rounded
-      ? rangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS)
-      : smoothRangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS),
-  )
-  map.setPaintProperty(
-    'country-area',
-    'fill-color',
-    rounded
-      ? rangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS)
-      : smoothRangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS),
-  )
+  for (const heatmap of HEATMAPS) {
+    map.setPaintProperty(heatmap.layerId, 'fill-color', heatmapColor(heatmap, rounded))
+  }
 }
 
 // Shows or hides the fills coloured by each country's IHDI.
 export function setIhdiShown(map: MapLibreMap, shown: boolean) {
-  setDataFillShown(map, 'country-ihdi', shown)
+  setHeatmapShown(map, IHDI_HEATMAP, shown)
 }
 
 // Shows or hides the fills coloured by each country's population.
 export function setPopulationHeatmapShown(map: MapLibreMap, shown: boolean) {
-  setDataFillShown(map, 'country-population', shown)
+  setHeatmapShown(map, POPULATION_HEATMAP, shown)
 }
 
 // Shows or hides the fills coloured by each country's area.
 export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
-  setDataFillShown(map, 'country-area', shown)
+  setHeatmapShown(map, AREA_HEATMAP, shown)
 }
 
-// Shows or hides a data fill layer, then takes the hover and selection
-// overlay off the countries that any shown data fill colours, as those
-// highlight them themselves (DATA_FILL_OPACITY).
-function setDataFillShown(map: MapLibreMap, layerId: string, shown: boolean) {
-  map.setLayoutProperty(layerId, 'visibility', shown ? 'visible' : 'none')
-  const shownFilters = DATA_FILL_LAYERS.filter(
-    (dataFill) => map.getLayoutProperty(dataFill.id, 'visibility') === 'visible',
-  ).map((dataFill) => dataFill.filter)
+// Shows or hides a heatmap, then takes the hover and selection overlay off
+// the countries that any shown heatmap colours, as those highlight them
+// themselves (DATA_FILL_OPACITY).
+function setHeatmapShown(map: MapLibreMap, heatmap: Heatmap, shown: boolean) {
+  map.setLayoutProperty(heatmap.layerId, 'visibility', shown ? 'visible' : 'none')
+  const shownFilters = HEATMAPS.filter(
+    (other) => map.getLayoutProperty(other.layerId, 'visibility') === 'visible',
+  ).map((other) => other.filter)
   const coloredByDataFill: ExpressionSpecification | null =
     shownFilters.length === 0 ? null : ['any', ...shownFilters]
   map.setPaintProperty('country-fills', 'fill-opacity', countryFillsOpacity(coloredByDataFill))

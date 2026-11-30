@@ -31,7 +31,8 @@ type GlobeSettingsProps = {
 // the switches in a popup instead of a panel under it, closed by its Close
 // button, tapping the dimmed screen, Escape, or back. Regions, the
 // population and area colours, and Round to Ranges are only in the popup; with
-// the option off, they stay as the globe screen starts them.
+// the option off, they stay as the globe screen starts them (Round to Ranges
+// off, so the IHDI is smooth).
 export function GlobeSettings({
   isShowingRegions,
   onShowRegionsChange,
@@ -166,7 +167,6 @@ export function GlobeSettings({
               </button>
             </label>
             {ihdiSwitch}
-            {/* Only the population and area colours; the IHDI's stay smooth. */}
             <label className="globe-settings__row">
               Round to Ranges
               <button

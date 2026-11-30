@@ -26,6 +26,7 @@ import { CountryInfoPanel } from './CountryInfoPanel'
 import { CountrySearch } from './CountrySearch'
 import { WIDE_SCREEN_MIN_PX } from './focusZoom'
 import { GlobeSettings } from './GlobeSettings'
+import { loadExtraGlobeDataLayers } from '../../shared/settings'
 import { RegionInfoPanel } from './RegionInfoPanel'
 import { searchPlacesFromShapes } from './countryNameSearch'
 import './GlobeView.css'
@@ -87,9 +88,11 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   const [isShowingIhdi, setIsShowingIhdi] = useState(false)
   const [isShowingPopulationHeatmap, setIsShowingPopulationHeatmap] = useState(false)
   const [isShowingAreaHeatmap, setIsShowingAreaHeatmap] = useState(false)
-  // Whether the population and area colours are flat by range, as the map
-  // starts, or smooth. Can be flipped with neither on.
-  const [isRoundingHeatmaps, setIsRoundingHeatmaps] = useState(true)
+  // Whether the heatmaps' colours are flat by range, as the map starts, or
+  // smooth. Can be flipped with none on. Without Settings' Advanced option the
+  // Round to Ranges switch isn't shown, and the IHDI, the only heatmap then,
+  // is smooth.
+  const [isRoundingHeatmaps, setIsRoundingHeatmaps] = useState(loadExtraGlobeDataLayers)
   // Whether the imagery is dimmed on the map now (see the effect below).
   const isImageryDimmedRef = useRef(false)
   // The region under the pointer while Regions is on. Kept outside React
@@ -274,6 +277,9 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     // starts off).
     const map = createCountryMap(container, ALL_GROUP_IDS, false)
     mapRef.current = map
+    // The map starts rounded, and can only be recoloured once its style has
+    // loaded. Read once, like the setting itself.
+    if (!isRoundingHeatmaps) map.once('load', () => setHeatmapsRounded(map, false))
 
     // Bottom padding moves the map's centre up by half its height. Set again
     // when the screen is resized (e.g. a phone turned sideways, or its
