@@ -15,6 +15,7 @@ import {
   setGroupFeatureState,
   setGroupTintShown,
   setIhdiShown,
+  setImageryDimmed,
   setAreaHeatmapShown,
   setPopulationHeatmapShown,
   setPopulationShown,
@@ -85,6 +86,8 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   const [isShowingIhdi, setIsShowingIhdi] = useState(false)
   const [isShowingPopulationHeatmap, setIsShowingPopulationHeatmap] = useState(false)
   const [isShowingAreaHeatmap, setIsShowingAreaHeatmap] = useState(false)
+  // Whether the imagery is dimmed on the map now (see the effect below).
+  const isImageryDimmedRef = useRef(false)
   // The region under the pointer while Regions is on. Kept outside React
   // state: hover changes often and only affects the map.
   const hoveredGroupIdRef = useRef<string | null>(null)
@@ -198,6 +201,22 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     setIsShowingAreaHeatmap(shown)
     if (mapRef.current !== null) setAreaHeatmapShown(mapRef.current, shown)
   }
+
+  // The imagery and ocean are dimmed while any data layer is on, so the layer
+  // stands out. Only a change is applied, so nothing is set on the map before
+  // a switch is flipped, when its style may still be loading.
+  const isAnyDataLayerShown =
+    isShowingRegions ||
+    isShowingPopulation ||
+    isShowingIhdi ||
+    isShowingPopulationHeatmap ||
+    isShowingAreaHeatmap
+  useEffect(() => {
+    const map = mapRef.current
+    if (map === null || isAnyDataLayerShown === isImageryDimmedRef.current) return
+    setImageryDimmed(map, isAnyDataLayerShown)
+    isImageryDimmedRef.current = isAnyDataLayerShown
+  }, [isAnyDataLayerShown])
 
   // Clicking a country's name in a region's panel turns Regions off and
   // selects that country, keeping the panel's history entry.

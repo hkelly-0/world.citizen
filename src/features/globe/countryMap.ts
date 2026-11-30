@@ -103,9 +103,10 @@ const SATELLITE_MAX_DETAIL_ZOOM = 6
 const POPULATION_TILES = '/tiles/population/{z}/{x}/{y}.webp'
 // As far as the globe zooms in (MAX_ZOOM_AT_EQUATOR in zoomLimits.ts).
 const POPULATION_MAX_DETAIL_ZOOM = 7
-// The imagery and the ocean beyond it are dimmed so the lights stand out.
-const POPULATION_SATELLITE_BRIGHTNESS = 0.45
-const POPULATION_OCEAN_COLOR = '#030810'
+// The imagery and the ocean beyond it are dimmed so the lights stand out, and
+// so do the globe screen's other data layers (setImageryDimmed).
+const DIMMED_SATELLITE_BRIGHTNESS = 0.45
+const DIMMED_OCEAN_COLOR = '#030810'
 // MapLibre's default, undimmed.
 const FULL_SATELLITE_BRIGHTNESS = 1
 // Fainter borders, so they don't compete with the lights.
@@ -543,16 +544,21 @@ export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
   map.setLayoutProperty('country-area', 'visibility', shown ? 'visible' : 'none')
 }
 
-// Shows the population lights and dims the imagery and borders around them, or
-// undoes all of it.
-export function setPopulationShown(map: MapLibreMap, shown: boolean) {
-  map.setLayoutProperty('population-lights', 'visibility', shown ? 'visible' : 'none')
+// Dims the satellite imagery and darkens the ocean, or undoes both. The globe
+// screen dims them while any of its data layers is on, the lights included.
+export function setImageryDimmed(map: MapLibreMap, dimmed: boolean) {
   map.setPaintProperty(
     'satellite-imagery',
     'raster-brightness-max',
-    shown ? POPULATION_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS,
+    dimmed ? DIMMED_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS,
   )
-  map.setPaintProperty('ocean', 'background-color', shown ? POPULATION_OCEAN_COLOR : OCEAN_COLOR)
+  map.setPaintProperty('ocean', 'background-color', dimmed ? DIMMED_OCEAN_COLOR : OCEAN_COLOR)
+}
+
+// Shows the population lights and fades the borders around them, or undoes
+// both. The imagery is dimmed separately (setImageryDimmed).
+export function setPopulationShown(map: MapLibreMap, shown: boolean) {
+  map.setLayoutProperty('population-lights', 'visibility', shown ? 'visible' : 'none')
   for (const layerId of BORDER_LAYER_IDS) {
     map.setPaintProperty(
       layerId,
