@@ -17,6 +17,8 @@ function renderWithSwitchesOff() {
       onShowPopulationHeatmapChange={() => {}}
       isShowingAreaHeatmap={false}
       onShowAreaHeatmapChange={() => {}}
+      isRoundingHeatmaps={true}
+      onRoundHeatmapsChange={() => {}}
     />,
   )
 }
@@ -35,6 +37,8 @@ describe('GlobeSettings', () => {
         onShowPopulationHeatmapChange={() => {}}
         isShowingAreaHeatmap={false}
         onShowAreaHeatmapChange={() => {}}
+        isRoundingHeatmaps={true}
+        onRoundHeatmapsChange={() => {}}
       />,
     )
     const gear = screen.getByRole('button', { name: 'Globe settings' })
@@ -65,6 +69,8 @@ describe('GlobeSettings', () => {
         onShowPopulationHeatmapChange={() => {}}
         isShowingAreaHeatmap={false}
         onShowAreaHeatmapChange={() => {}}
+        isRoundingHeatmaps={true}
+        onRoundHeatmapsChange={() => {}}
       />,
     )
 
@@ -91,6 +97,8 @@ describe('GlobeSettings', () => {
         onShowPopulationHeatmapChange={() => {}}
         isShowingAreaHeatmap={false}
         onShowAreaHeatmapChange={() => {}}
+        isRoundingHeatmaps={true}
+        onRoundHeatmapsChange={() => {}}
       />,
     )
 
@@ -146,6 +154,8 @@ describe('GlobeSettings', () => {
           onShowPopulationHeatmapChange={() => {}}
           isShowingAreaHeatmap={false}
           onShowAreaHeatmapChange={() => {}}
+          isRoundingHeatmaps={true}
+          onRoundHeatmapsChange={() => {}}
         />,
       )
 
@@ -174,6 +184,8 @@ describe('GlobeSettings', () => {
           onShowPopulationHeatmapChange={onShowPopulationHeatmapChange}
           isShowingAreaHeatmap={true}
           onShowAreaHeatmapChange={onShowAreaHeatmapChange}
+          isRoundingHeatmaps={true}
+          onRoundHeatmapsChange={() => {}}
         />,
       )
 
@@ -186,6 +198,34 @@ describe('GlobeSettings', () => {
       expect(area).toBeChecked()
       await userEvent.click(area)
       expect(onShowAreaHeatmapChange).toHaveBeenCalledWith(false)
+    })
+
+    it('flips Round to Ranges', async () => {
+      saveExtraGlobeDataLayers(true)
+      const onRoundHeatmapsChange = vi.fn()
+      render(
+        <GlobeSettings
+          isShowingRegions={false}
+          onShowRegionsChange={() => {}}
+          isShowingPopulation={false}
+          onShowPopulationChange={() => {}}
+          isShowingIhdi={false}
+          onShowIhdiChange={() => {}}
+          isShowingPopulationHeatmap={false}
+          onShowPopulationHeatmapChange={() => {}}
+          isShowingAreaHeatmap={false}
+          onShowAreaHeatmapChange={() => {}}
+          isRoundingHeatmaps={true}
+          onRoundHeatmapsChange={onRoundHeatmapsChange}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      const toggle = screen.getByRole('switch', { name: 'Round to Ranges' })
+      expect(toggle).toBeChecked()
+      await userEvent.click(toggle)
+
+      expect(onRoundHeatmapsChange).toHaveBeenCalledWith(false)
     })
 
     it('stays open when a switch is flipped', async () => {
@@ -203,6 +243,8 @@ describe('GlobeSettings', () => {
           onShowPopulationHeatmapChange={() => {}}
           isShowingAreaHeatmap={false}
           onShowAreaHeatmapChange={() => {}}
+          isRoundingHeatmaps={true}
+          onRoundHeatmapsChange={() => {}}
         />,
       )
 

@@ -20,6 +20,8 @@ type GlobeSettingsProps = {
   onShowPopulationHeatmapChange: (shown: boolean) => void
   isShowingAreaHeatmap: boolean
   onShowAreaHeatmapChange: (shown: boolean) => void
+  isRoundingHeatmaps: boolean
+  onRoundHeatmapsChange: (rounded: boolean) => void
 }
 
 // A gear button under the back button on the globe screen, which opens and
@@ -27,9 +29,9 @@ type GlobeSettingsProps = {
 // with every setting off.
 // With Settings' "Globe: show extra data layers" on, the gear opens
 // the switches in a popup instead of a panel under it, closed by its Close
-// button, tapping the dimmed screen, Escape, or back. Regions and the
-// population and area colours are only in the popup; with the option off, they
-// stay off, as the globe screen starts them off.
+// button, tapping the dimmed screen, Escape, or back. Regions, the
+// population and area colours, and Round to Ranges are only in the popup; with
+// the option off, they stay as the globe screen starts them.
 export function GlobeSettings({
   isShowingRegions,
   onShowRegionsChange,
@@ -41,6 +43,8 @@ export function GlobeSettings({
   onShowPopulationHeatmapChange,
   isShowingAreaHeatmap,
   onShowAreaHeatmapChange,
+  isRoundingHeatmaps,
+  onRoundHeatmapsChange,
 }: GlobeSettingsProps) {
   const [isOpen, setIsOpen] = useState(false)
   // Read once, as it can only be changed on the Settings screen.
@@ -162,6 +166,18 @@ export function GlobeSettings({
               </button>
             </label>
             {ihdiSwitch}
+            {/* Only the population and area colours; the IHDI's stay smooth. */}
+            <label className="globe-settings__row">
+              Round to Ranges
+              <button
+                className="globe-settings__switch"
+                role="switch"
+                aria-checked={isRoundingHeatmaps}
+                onClick={() => onRoundHeatmapsChange(!isRoundingHeatmaps)}
+              >
+                <span className="globe-settings__switch-knob" />
+              </button>
+            </label>
           </div>
         </Popup>
       )}

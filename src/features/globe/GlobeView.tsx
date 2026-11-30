@@ -18,6 +18,7 @@ import {
   setImageryDimmed,
   setAreaHeatmapShown,
   setPopulationHeatmapShown,
+  setHeatmapsRounded,
   setPopulationShown,
   stopHoverHighlight,
 } from './countryMap'
@@ -86,6 +87,9 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   const [isShowingIhdi, setIsShowingIhdi] = useState(false)
   const [isShowingPopulationHeatmap, setIsShowingPopulationHeatmap] = useState(false)
   const [isShowingAreaHeatmap, setIsShowingAreaHeatmap] = useState(false)
+  // Whether the population and area colours are flat by range, as the map
+  // starts, or smooth. Can be flipped with neither on.
+  const [isRoundingHeatmaps, setIsRoundingHeatmaps] = useState(true)
   // Whether the imagery is dimmed on the map now (see the effect below).
   const isImageryDimmedRef = useRef(false)
   // The region under the pointer while Regions is on. Kept outside React
@@ -194,6 +198,11 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     if (shown) turnOffOtherFills('population')
     setIsShowingPopulationHeatmap(shown)
     if (mapRef.current !== null) setPopulationHeatmapShown(mapRef.current, shown)
+  }
+
+  function changeRoundHeatmaps(rounded: boolean) {
+    setIsRoundingHeatmaps(rounded)
+    if (mapRef.current !== null) setHeatmapsRounded(mapRef.current, rounded)
   }
 
   function changeShowAreaHeatmap(shown: boolean) {
@@ -415,6 +424,8 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         onShowPopulationHeatmapChange={changeShowPopulationHeatmap}
         isShowingAreaHeatmap={isShowingAreaHeatmap}
         onShowAreaHeatmapChange={changeShowAreaHeatmap}
+        isRoundingHeatmaps={isRoundingHeatmaps}
+        onRoundHeatmapsChange={changeRoundHeatmaps}
       />
       <CountrySearch
         places={SEARCH_PLACES}

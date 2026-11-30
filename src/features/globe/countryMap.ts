@@ -137,7 +137,8 @@ const DATA_FILL_SELECTED_OPACITY = IHDI_OPACITY + (GROUP_SELECTED_OPACITY - GROU
 // colour per range in POPULATION_RANGES, smallest to largest, from orange
 // through yellow, green, and blue to dark magenta, chosen by hand. Mostly at
 // the Regions colours' saturation and lightness (countryGroupColours.json),
-// darkening for the largest ranges. Same opacity as the IHDI.
+// darkening for the largest ranges. Same opacity as the IHDI. Blended
+// between ranges while Round to Ranges is off (smoothRangeColor).
 const POPULATION_RANGE_COLORS = [
   'hsl(31, 95%, 55%)',
   'hsl(60, 95%, 55%)',
@@ -151,7 +152,7 @@ const POPULATION_RANGE_COLORS = [
 // The area colours (the globe popup's Area switch): one flat colour per range
 // in AREA_RANGES, smallest to largest, from light blue through purple,
 // magenta, red, and orange to yellow, chosen by hand. Same opacity as the
-// IHDI.
+// IHDI. Blended between ranges while Round to Ranges is off (smoothRangeColor).
 const AREA_RANGE_COLORS = [
   'hsl(206, 100%, 70%)',
   'hsl(255, 100%, 70%)',
@@ -199,6 +200,39 @@ function rangeColor(
   }
   const stops = ranges.slice(1).flatMap((range, index) => [range.min, colors[index + 1]])
   return ['step', ['get', property], colors[0], ...stops]
+}
+
+// A smooth fill colour for a country's feature property, used while the globe
+// popup's Round to Ranges switch is off (setHeatmapsRounded). Colours blend on
+// a log scale, as the ranges grow about tenfold each. Each range's colour is
+// exact at its geometric middle, so a boundary is a blend of the colours either
+// side; the open-ended first and last ranges have no middle, so their colours
+// are exact at the smallest and largest country's value.
+function smoothRangeColor(
+  property: 'population' | 'areaKm2',
+  ranges: StatRange[],
+  colors: string[],
+): ExpressionSpecification {
+  if (colors.length !== ranges.length) {
+    throw new Error(`The ${property} heatmap needs one colour per range`)
+  }
+  const values = Object.values(countryFacts).map((facts) => facts[property])
+  const smallest = Math.min(...values)
+  const largest = Math.max(...values)
+  const exactAt = ranges.map((range, index) => {
+    if (index === 0) return smallest
+    if (index === ranges.length - 1) return largest
+    return Math.sqrt(range.min * ranges[index + 1].min)
+  })
+  // MapLibre needs the stops in increasing order, which a new smallest or
+  // largest country could break.
+  for (let index = 1; index < exactAt.length; index++) {
+    if (exactAt[index] <= exactAt[index - 1]) {
+      throw new Error(`The ${property} heatmap's smooth colour stops are out of order`)
+    }
+  }
+  const stops = exactAt.flatMap((value, index) => [Math.log(value), colors[index]])
+  return ['interpolate', ['linear'], ['ln', ['get', property]], ...stops]
 }
 
 // The data fill layers and the countries each one colours (its filter). A
@@ -559,6 +593,26 @@ function styleWithGroups(tintedGroupIds: string[], isTintShown: boolean): StyleS
 // Shows or hides the group tint of a map created with tintedGroupIds.
 export function setGroupTintShown(map: MapLibreMap, shown: boolean) {
   map.setLayoutProperty('country-groups', 'visibility', shown ? 'visible' : 'none')
+}
+
+// Colours the population and area fills flat by range (rounded, as the map
+// starts), or smoothly between the ranges' colours (smoothRangeColor). The
+// IHDI fill is always smooth.
+export function setHeatmapsRounded(map: MapLibreMap, rounded: boolean) {
+  map.setPaintProperty(
+    'country-population',
+    'fill-color',
+    rounded
+      ? rangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS)
+      : smoothRangeColor('population', POPULATION_RANGES, POPULATION_RANGE_COLORS),
+  )
+  map.setPaintProperty(
+    'country-area',
+    'fill-color',
+    rounded
+      ? rangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS)
+      : smoothRangeColor('areaKm2', AREA_RANGES, AREA_RANGE_COLORS),
+  )
 }
 
 // Shows or hides the fills coloured by each country's IHDI.
