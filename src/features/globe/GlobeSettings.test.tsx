@@ -33,32 +33,12 @@ describe('GlobeSettings', () => {
 
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
     await userEvent.click(gear)
-    expect(screen.getByRole('switch', { name: 'Regions' })).not.toBeChecked()
     expect(screen.getByRole('switch', { name: 'Population' })).not.toBeChecked()
     expect(screen.getByRole('switch', { name: 'IHDI' })).not.toBeChecked()
+    // Regions is only in the popup.
+    expect(screen.queryByRole('switch', { name: 'Regions' })).not.toBeInTheDocument()
     await userEvent.click(gear)
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
-  })
-
-  it('flips Regions', async () => {
-    const onShowRegionsChange = vi.fn()
-    render(
-      <GlobeSettings
-        isShowingRegions={true}
-        onShowRegionsChange={onShowRegionsChange}
-        isShowingPopulation={false}
-        onShowPopulationChange={() => {}}
-        isShowingIhdi={false}
-        onShowIhdiChange={() => {}}
-      />,
-    )
-
-    await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
-    const toggle = screen.getByRole('switch', { name: 'Regions' })
-    expect(toggle).toBeChecked()
-    await userEvent.click(toggle)
-
-    expect(onShowRegionsChange).toHaveBeenCalledWith(false)
   })
 
   it('flips Population without touching Regions', async () => {
@@ -127,6 +107,28 @@ describe('GlobeSettings', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Close' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('flips Regions', async () => {
+      saveMoreGlobeVisualizations(true)
+      const onShowRegionsChange = vi.fn()
+      render(
+        <GlobeSettings
+          isShowingRegions={true}
+          onShowRegionsChange={onShowRegionsChange}
+          isShowingPopulation={false}
+          onShowPopulationChange={() => {}}
+          isShowingIhdi={false}
+          onShowIhdiChange={() => {}}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      const toggle = screen.getByRole('switch', { name: 'Regions' })
+      expect(toggle).toBeChecked()
+      await userEvent.click(toggle)
+
+      expect(onShowRegionsChange).toHaveBeenCalledWith(false)
     })
 
     it('stays open when a switch is flipped', async () => {
