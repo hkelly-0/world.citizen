@@ -4,9 +4,9 @@ import { SwitchRow } from '../../shared/SwitchRow'
 import { CURRENCIES } from '../../shared/currencies'
 import {
   loadCurrency,
-  loadMoreGlobeVisualizations,
+  loadExtraGlobeDataLayers,
   saveCurrency,
-  saveMoreGlobeVisualizations,
+  saveExtraGlobeDataLayers,
   type CountryIcon,
 } from '../../shared/settings'
 import {
@@ -69,7 +69,7 @@ type SettingsMenuProps = {
 
 // Lets the user choose which information to learn, whether the Passport
 // shows each country's outline or flag, the currency incomes are shown in, and
-// whether the globe shows more data visualizations (left out of the tutorial).
+// whether the globe shows extra data layers (left out of the tutorial).
 // Every change is saved straight away.
 // At least one box stays ticked: the last ticked one is disabled. Below,
 // "Manually edit Passport" asks "Are you sure?" before opening the Passport
@@ -99,13 +99,12 @@ export function SettingsMenu({
   }
 
   // Kept here, like the currency, as GlobeSettings reads the saved choice itself.
-  const [isShowingMoreGlobeVisualizations, setIsShowingMoreGlobeVisualizations] = useState(
-    loadMoreGlobeVisualizations,
-  )
+  const [isShowingExtraGlobeDataLayers, setIsShowingExtraGlobeDataLayers] =
+    useState(loadExtraGlobeDataLayers)
 
-  function toggleMoreGlobeVisualizations() {
-    saveMoreGlobeVisualizations(!isShowingMoreGlobeVisualizations)
-    setIsShowingMoreGlobeVisualizations(!isShowingMoreGlobeVisualizations)
+  function toggleExtraGlobeDataLayers() {
+    saveExtraGlobeDataLayers(!isShowingExtraGlobeDataLayers)
+    setIsShowingExtraGlobeDataLayers(!isShowingExtraGlobeDataLayers)
   }
 
   function toggle(id: QuestionId) {
@@ -214,9 +213,9 @@ export function SettingsMenu({
             <h2 className="options-page__heading">Advanced</h2>
             <div className="options-page__card">
               <SwitchRow
-                label="Globe: enable more data visualizations"
-                checked={isShowingMoreGlobeVisualizations}
-                onChange={toggleMoreGlobeVisualizations}
+                label="Globe: show extra data layers"
+                checked={isShowingExtraGlobeDataLayers}
+                onChange={toggleExtraGlobeDataLayers}
               />
             </div>
           </section>

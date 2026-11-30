@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { saveMoreGlobeVisualizations } from '../../shared/settings'
+import { saveExtraGlobeDataLayers } from '../../shared/settings'
 import { GlobeSettings } from './GlobeSettings'
 
 function renderWithSwitchesOff() {
@@ -85,7 +85,7 @@ describe('GlobeSettings', () => {
     expect(onShowPopulationChange).not.toHaveBeenCalled()
   })
 
-  describe('with more data visualizations on in Settings', () => {
+  describe('with extra data layers on in Settings', () => {
     afterEach(async () => {
       localStorage.clear()
       // Leaves the popup's history entry, if a test left it open.
@@ -96,7 +96,7 @@ describe('GlobeSettings', () => {
     })
 
     it('opens the switches in a popup, closed by its Close button', async () => {
-      saveMoreGlobeVisualizations(true)
+      saveExtraGlobeDataLayers(true)
       renderWithSwitchesOff()
 
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
@@ -110,7 +110,7 @@ describe('GlobeSettings', () => {
     })
 
     it('flips Regions', async () => {
-      saveMoreGlobeVisualizations(true)
+      saveExtraGlobeDataLayers(true)
       const onShowRegionsChange = vi.fn()
       render(
         <GlobeSettings
@@ -132,7 +132,7 @@ describe('GlobeSettings', () => {
     })
 
     it('stays open when a switch is flipped', async () => {
-      saveMoreGlobeVisualizations(true)
+      saveExtraGlobeDataLayers(true)
       const onShowRegionsChange = vi.fn()
       render(
         <GlobeSettings
@@ -152,7 +152,7 @@ describe('GlobeSettings', () => {
     })
 
     it('closes with Escape', async () => {
-      saveMoreGlobeVisualizations(true)
+      saveExtraGlobeDataLayers(true)
       renderWithSwitchesOff()
 
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
@@ -161,7 +161,7 @@ describe('GlobeSettings', () => {
     })
 
     it('closes when the dimmed screen is tapped, but not the card', async () => {
-      saveMoreGlobeVisualizations(true)
+      saveExtraGlobeDataLayers(true)
       renderWithSwitchesOff()
 
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
@@ -173,7 +173,7 @@ describe('GlobeSettings', () => {
     })
 
     it('closes with back', async () => {
-      saveMoreGlobeVisualizations(true)
+      saveExtraGlobeDataLayers(true)
       renderWithSwitchesOff()
 
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
@@ -182,7 +182,7 @@ describe('GlobeSettings', () => {
     })
   })
 
-  it('opens a panel, not a popup, with more data visualizations off in Settings', async () => {
+  it('opens a panel, not a popup, with extra data layers off in Settings', async () => {
     renderWithSwitchesOff()
 
     await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))

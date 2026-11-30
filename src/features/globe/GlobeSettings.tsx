@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Popup } from '../../shared/Popup'
-import { loadMoreGlobeVisualizations } from '../../shared/settings'
+import { loadExtraGlobeDataLayers } from '../../shared/settings'
 import './GlobeSettings.css'
 
 // The open popup has its own browser history entry (on top of the globe
@@ -21,7 +21,7 @@ type GlobeSettingsProps = {
 // A gear button under the back button on the globe screen, which opens and
 // closes the globe's settings. Nothing here is saved: the globe screen starts
 // with every setting off.
-// With Settings' "Globe: enable more data visualizations" on, the gear opens
+// With Settings' "Globe: show extra data layers" on, the gear opens
 // the switches in a popup instead of a panel under it, closed by its Close
 // button, tapping the dimmed screen, Escape, or back. Regions is only in the
 // popup; with the option off, it stays off, as the globe screen starts it off.
@@ -35,7 +35,7 @@ export function GlobeSettings({
 }: GlobeSettingsProps) {
   const [isOpen, setIsOpen] = useState(false)
   // Read once, as it can only be changed on the Settings screen.
-  const [isUsingPopup] = useState(loadMoreGlobeVisualizations)
+  const [isUsingPopup] = useState(loadExtraGlobeDataLayers)
   // Starts open when reloading the website on the popup's history entry.
   const [isPopupOpen, setIsPopupOpen] = useState(() => isUsingPopup && isPopupOpenInHistory())
 
