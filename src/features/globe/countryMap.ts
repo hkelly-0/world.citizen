@@ -120,19 +120,20 @@ const FULL_BORDER_OPACITY = 1
 
 // The IHDI colours (the globe screen's IHDI setting): one colour per range in
 // IHDI_RANGES, lowest to highest, from dark reddish purple through red,
-// orange, and yellow to green. Taken from the earlier smooth gradient at the
-// IHDI each range is named after (0.2 for "2", and so on), so the top ranges,
-// past that gradient's green end, share its green.
+// orange, yellow, and green to teal. Started from the earlier smooth gradient
+// at the IHDI each range is named after (0.2 for "2", and so on), then the
+// lowest and the top two were adjusted by hand, so the top ranges no longer
+// share that gradient's end green.
 const IHDI_RANGE_COLORS = [
-  '#6b0f4e',
+  '#6b0f62',
   '#9f193f',
   '#e5262b',
   '#f46021',
   '#ff981e',
   '#ffc92d',
   '#bed338',
-  '#3db73f',
-  '#1fb141',
+  '#3cc23e',
+  '#23cfc0',
 ]
 // Every heatmap's opacity, for a country neither hovered nor selected.
 const DATA_FILL_BASE_OPACITY = 0.5
