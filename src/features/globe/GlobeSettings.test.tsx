@@ -102,7 +102,9 @@ describe('GlobeSettings', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
       const popup = screen.getByRole('dialog', { name: 'Extra Data Layers' })
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Regions' }))
-      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
+      expect(popup).toContainElement(
+        screen.getByRole('switch', { name: 'Population Density Lights' }),
+      )
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
 
       await userEvent.click(screen.getByRole('button', { name: 'Close' }))

@@ -57,11 +57,11 @@ export function GlobeSettings({
   }
 
   // The same switches in the panel and the popup, except Regions, which only
-  // the popup has (below).
-  const switches = (
+  // the popup has (below), and Population's label, which is longer in the popup.
+  const switches = (populationLabel: string) => (
     <>
       <label className="globe-settings__row">
-        Population
+        {populationLabel}
         <button
           className="globe-settings__switch"
           role="switch"
@@ -104,7 +104,7 @@ export function GlobeSettings({
         </button>
         {isOpen && (
           <section className="globe-settings__panel" aria-label="Globe settings">
-            {switches}
+            {switches('Population')}
           </section>
         )}
       </div>
@@ -126,7 +126,7 @@ export function GlobeSettings({
                 <span className="globe-settings__switch-knob" />
               </button>
             </label>
-            {switches}
+            {switches('Population Density Lights')}
           </div>
         </Popup>
       )}
