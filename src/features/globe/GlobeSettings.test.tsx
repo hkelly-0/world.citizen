@@ -100,7 +100,7 @@ describe('GlobeSettings', () => {
       renderWithSwitchesOff()
 
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
-      const popup = screen.getByRole('dialog', { name: 'Globe settings' })
+      const popup = screen.getByRole('dialog', { name: 'Extra Data Layers' })
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Regions' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
@@ -148,7 +148,7 @@ describe('GlobeSettings', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
       await userEvent.click(screen.getByRole('switch', { name: 'Regions' }))
       expect(onShowRegionsChange).toHaveBeenCalledWith(true)
-      expect(screen.getByRole('dialog', { name: 'Globe settings' })).toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: 'Extra Data Layers' })).toBeInTheDocument()
     })
 
     it('closes with Escape', async () => {
@@ -165,7 +165,7 @@ describe('GlobeSettings', () => {
       renderWithSwitchesOff()
 
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
-      const popup = screen.getByRole('dialog', { name: 'Globe settings' })
+      const popup = screen.getByRole('dialog', { name: 'Extra Data Layers' })
       await userEvent.click(popup)
       expect(popup).toBeInTheDocument()
       await userEvent.click(popup.parentElement!)

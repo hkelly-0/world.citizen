@@ -110,7 +110,7 @@ export function GlobeSettings({
       </div>
       {isPopupOpen && (
         <Popup
-          title="Globe settings"
+          title="Extra Data Layers"
           buttons={[{ label: 'Close', onClick: closePopup }]}
           onDismiss={closePopup}
         >
