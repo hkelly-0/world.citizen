@@ -13,6 +13,10 @@ function renderWithSwitchesOff() {
       onShowPopulationChange={() => {}}
       isShowingIhdi={false}
       onShowIhdiChange={() => {}}
+      isShowingPopulationHeatmap={false}
+      onShowPopulationHeatmapChange={() => {}}
+      isShowingAreaHeatmap={false}
+      onShowAreaHeatmapChange={() => {}}
     />,
   )
 }
@@ -27,6 +31,10 @@ describe('GlobeSettings', () => {
         onShowPopulationChange={() => {}}
         isShowingIhdi={false}
         onShowIhdiChange={() => {}}
+        isShowingPopulationHeatmap={false}
+        onShowPopulationHeatmapChange={() => {}}
+        isShowingAreaHeatmap={false}
+        onShowAreaHeatmapChange={() => {}}
       />,
     )
     const gear = screen.getByRole('button', { name: 'Globe settings' })
@@ -35,8 +43,9 @@ describe('GlobeSettings', () => {
     await userEvent.click(gear)
     expect(screen.getByRole('switch', { name: 'Population' })).not.toBeChecked()
     expect(screen.getByRole('switch', { name: 'IHDI' })).not.toBeChecked()
-    // Regions is only in the popup.
+    // Regions and the population and area colours are only in the popup.
     expect(screen.queryByRole('switch', { name: 'Regions' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('switch')).toHaveLength(2)
     await userEvent.click(gear)
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })
@@ -52,6 +61,10 @@ describe('GlobeSettings', () => {
         onShowPopulationChange={onShowPopulationChange}
         isShowingIhdi={false}
         onShowIhdiChange={() => {}}
+        isShowingPopulationHeatmap={false}
+        onShowPopulationHeatmapChange={() => {}}
+        isShowingAreaHeatmap={false}
+        onShowAreaHeatmapChange={() => {}}
       />,
     )
 
@@ -74,6 +87,10 @@ describe('GlobeSettings', () => {
         onShowPopulationChange={onShowPopulationChange}
         isShowingIhdi={false}
         onShowIhdiChange={onShowIhdiChange}
+        isShowingPopulationHeatmap={false}
+        onShowPopulationHeatmapChange={() => {}}
+        isShowingAreaHeatmap={false}
+        onShowAreaHeatmapChange={() => {}}
       />,
     )
 
@@ -106,6 +123,8 @@ describe('GlobeSettings', () => {
         screen.getByRole('switch', { name: 'Population Density Lights' }),
       )
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Area' }))
 
       await userEvent.click(screen.getByRole('button', { name: 'Close' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -122,6 +141,10 @@ describe('GlobeSettings', () => {
           onShowPopulationChange={() => {}}
           isShowingIhdi={false}
           onShowIhdiChange={() => {}}
+          isShowingPopulationHeatmap={false}
+          onShowPopulationHeatmapChange={() => {}}
+          isShowingAreaHeatmap={false}
+          onShowAreaHeatmapChange={() => {}}
         />,
       )
 
@@ -131,6 +154,37 @@ describe('GlobeSettings', () => {
       await userEvent.click(toggle)
 
       expect(onShowRegionsChange).toHaveBeenCalledWith(false)
+    })
+
+    it('flips Population and Area', async () => {
+      saveExtraGlobeDataLayers(true)
+      const onShowPopulationChange = vi.fn()
+      const onShowPopulationHeatmapChange = vi.fn()
+      const onShowAreaHeatmapChange = vi.fn()
+      render(
+        <GlobeSettings
+          isShowingRegions={false}
+          onShowRegionsChange={() => {}}
+          isShowingPopulation={false}
+          onShowPopulationChange={onShowPopulationChange}
+          isShowingIhdi={false}
+          onShowIhdiChange={() => {}}
+          isShowingPopulationHeatmap={false}
+          onShowPopulationHeatmapChange={onShowPopulationHeatmapChange}
+          isShowingAreaHeatmap={true}
+          onShowAreaHeatmapChange={onShowAreaHeatmapChange}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      await userEvent.click(screen.getByRole('switch', { name: 'Population' }))
+      expect(onShowPopulationHeatmapChange).toHaveBeenCalledWith(true)
+      // Not the lights.
+      expect(onShowPopulationChange).not.toHaveBeenCalled()
+      const area = screen.getByRole('switch', { name: 'Area' })
+      expect(area).toBeChecked()
+      await userEvent.click(area)
+      expect(onShowAreaHeatmapChange).toHaveBeenCalledWith(false)
     })
 
     it('stays open when a switch is flipped', async () => {
@@ -144,6 +198,10 @@ describe('GlobeSettings', () => {
           onShowPopulationChange={() => {}}
           isShowingIhdi={false}
           onShowIhdiChange={() => {}}
+          isShowingPopulationHeatmap={false}
+          onShowPopulationHeatmapChange={() => {}}
+          isShowingAreaHeatmap={false}
+          onShowAreaHeatmapChange={() => {}}
         />,
       )
 

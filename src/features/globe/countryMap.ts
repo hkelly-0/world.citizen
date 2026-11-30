@@ -125,6 +125,18 @@ const IHDI_MIDDLE_COLOR = '#ffe135'
 const IHDI_HIGH_COLOR = '#1fb141'
 const IHDI_OPACITY = 0.5
 
+// The population and area colours (the globe popup's Population and Area
+// switches) use the IHDI's colours, smallest to largest, spaced evenly over
+// each value's log10 so every tenfold step looks the same, as both range from
+// the Vatican to giants. Same opacity as the IHDI.
+const LOG_HEATMAP_COLORS = [
+  IHDI_LOWEST_COLOR,
+  IHDI_LOW_COLOR,
+  IHDI_ORANGE_COLOR,
+  IHDI_MIDDLE_COLOR,
+  IHDI_HIGH_COLOR,
+]
+
 // The map is a globe when zoomed out and blends into a flat map between these
 // zoom levels. MapLibre's built-in 'globe' only goes flat at zoom 11-12, which
 // is further in than the 1:50m borders have detail for.
@@ -150,11 +162,26 @@ const IHDI_VALUES = Object.values(countryFacts).flatMap(
 const LOWEST_IHDI = Math.min(...IHDI_VALUES)
 const HIGHEST_IHDI = Math.max(...IHDI_VALUES)
 
+const POPULATIONS = Object.values(countryFacts).map((facts) => facts.population)
+const AREAS = Object.values(countryFacts).map((facts) => facts.areaKm2)
+
+// A fill colour that runs through LOG_HEATMAP_COLORS over the log10 of a
+// feature property, from the smallest to the largest of the given values.
+function logHeatmapColor(property: string, values: number[]): ExpressionSpecification {
+  const lowestLog = Math.log10(Math.min(...values))
+  const highestLog = Math.log10(Math.max(...values))
+  const stops = LOG_HEATMAP_COLORS.flatMap((color, index) => [
+    lowestLog + ((highestLog - lowestLog) * index) / (LOG_HEATMAP_COLORS.length - 1),
+    color,
+  ])
+  return ['interpolate', ['linear'], ['log10', ['get', property]], ...stops]
+}
+
 // MapLibre needs GeoJSON. Each feature's id is its index in COUNTRY_SHAPES, so
 // a tapped feature can be turned back into its CountryShape. The 197 countries
 // carry their group's id and colour as "groupId" and "groupColour", and their
-// real or else estimated IHDI as "ihdi" (null if they have neither); other map
-// areas have none of these. Shapes with a disputed border carry
+// real or else estimated IHDI as "ihdi" (null if they have neither), and their
+// "population" and "areaKm2"; other map areas have none of these. Shapes with a disputed border carry
 // "bordersDrawnSeparately", as BORDER_LINE_FEATURES draws their outlines; so
 // does Antarctica, whose polygon has added edges along the pole.
 const COUNTRY_FEATURES: FeatureCollection = {
@@ -175,6 +202,8 @@ const COUNTRY_FEATURES: FeatureCollection = {
               groupId: facts.groupId,
               groupColour: GROUP_COLOURS[facts.groupId],
               ihdi: facts.ihdi ?? facts.ihdiEstimate,
+              population: facts.population,
+              areaKm2: facts.areaKm2,
             }),
         ...(bordersDrawnSeparately ? { bordersDrawnSeparately: true } : {}),
       },
@@ -333,6 +362,30 @@ const MAP_STYLE: StyleSpecification = {
       },
     },
     {
+      // Hidden until setPopulationHeatmapShown shows it. Placed like the IHDI.
+      id: 'country-population',
+      type: 'fill',
+      source: 'countries',
+      layout: { visibility: 'none' },
+      filter: ['has', 'population'],
+      paint: {
+        'fill-color': logHeatmapColor('population', POPULATIONS),
+        'fill-opacity': IHDI_OPACITY,
+      },
+    },
+    {
+      // Hidden until setAreaHeatmapShown shows it. Placed like the IHDI.
+      id: 'country-area',
+      type: 'fill',
+      source: 'countries',
+      layout: { visibility: 'none' },
+      filter: ['has', 'areaKm2'],
+      paint: {
+        'fill-color': logHeatmapColor('areaKm2', AREAS),
+        'fill-opacity': IHDI_OPACITY,
+      },
+    },
+    {
       // Hidden (so no tiles load) until setPopulationShown shows it.
       id: 'population-lights',
       type: 'raster',
@@ -449,6 +502,16 @@ export function setGroupTintShown(map: MapLibreMap, shown: boolean) {
 // Shows or hides the fills coloured by each country's IHDI.
 export function setIhdiShown(map: MapLibreMap, shown: boolean) {
   map.setLayoutProperty('country-ihdi', 'visibility', shown ? 'visible' : 'none')
+}
+
+// Shows or hides the fills coloured by each country's population.
+export function setPopulationHeatmapShown(map: MapLibreMap, shown: boolean) {
+  map.setLayoutProperty('country-population', 'visibility', shown ? 'visible' : 'none')
+}
+
+// Shows or hides the fills coloured by each country's area.
+export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
+  map.setLayoutProperty('country-area', 'visibility', shown ? 'visible' : 'none')
 }
 
 // Shows the population lights and dims the imagery and borders around them, or

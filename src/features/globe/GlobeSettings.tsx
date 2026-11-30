@@ -16,6 +16,10 @@ type GlobeSettingsProps = {
   onShowPopulationChange: (shown: boolean) => void
   isShowingIhdi: boolean
   onShowIhdiChange: (shown: boolean) => void
+  isShowingPopulationHeatmap: boolean
+  onShowPopulationHeatmapChange: (shown: boolean) => void
+  isShowingAreaHeatmap: boolean
+  onShowAreaHeatmapChange: (shown: boolean) => void
 }
 
 // A gear button under the back button on the globe screen, which opens and
@@ -23,8 +27,9 @@ type GlobeSettingsProps = {
 // with every setting off.
 // With Settings' "Globe: show extra data layers" on, the gear opens
 // the switches in a popup instead of a panel under it, closed by its Close
-// button, tapping the dimmed screen, Escape, or back. Regions is only in the
-// popup; with the option off, it stays off, as the globe screen starts it off.
+// button, tapping the dimmed screen, Escape, or back. Regions and the
+// population and area colours are only in the popup; with the option off, they
+// stay off, as the globe screen starts them off.
 export function GlobeSettings({
   isShowingRegions,
   onShowRegionsChange,
@@ -32,6 +37,10 @@ export function GlobeSettings({
   onShowPopulationChange,
   isShowingIhdi,
   onShowIhdiChange,
+  isShowingPopulationHeatmap,
+  onShowPopulationHeatmapChange,
+  isShowingAreaHeatmap,
+  onShowAreaHeatmapChange,
 }: GlobeSettingsProps) {
   const [isOpen, setIsOpen] = useState(false)
   // Read once, as it can only be changed on the Settings screen.
@@ -56,8 +65,9 @@ export function GlobeSettings({
     if (isPopupOpenInHistory()) history.back()
   }
 
-  // The same switches in the panel and the popup, except Regions, which only
-  // the popup has (below), and Population's label, which is longer in the popup.
+  // The same switches in the panel and the popup, except Regions, Population,
+  // and Area, which only the popup has (below), and the lights' label, which is
+  // longer in the popup.
   const switches = (populationLabel: string) => (
     <>
       <label className="globe-settings__row">
@@ -127,6 +137,28 @@ export function GlobeSettings({
               </button>
             </label>
             {switches('Population Density Lights')}
+            <label className="globe-settings__row">
+              Population
+              <button
+                className="globe-settings__switch"
+                role="switch"
+                aria-checked={isShowingPopulationHeatmap}
+                onClick={() => onShowPopulationHeatmapChange(!isShowingPopulationHeatmap)}
+              >
+                <span className="globe-settings__switch-knob" />
+              </button>
+            </label>
+            <label className="globe-settings__row">
+              Area
+              <button
+                className="globe-settings__switch"
+                role="switch"
+                aria-checked={isShowingAreaHeatmap}
+                onClick={() => onShowAreaHeatmapChange(!isShowingAreaHeatmap)}
+              >
+                <span className="globe-settings__switch-knob" />
+              </button>
+            </label>
           </div>
         </Popup>
       )}

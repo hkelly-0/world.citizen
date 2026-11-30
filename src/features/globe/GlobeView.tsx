@@ -15,6 +15,8 @@ import {
   setGroupFeatureState,
   setGroupTintShown,
   setIhdiShown,
+  setAreaHeatmapShown,
+  setPopulationHeatmapShown,
   setPopulationShown,
   stopHoverHighlight,
 } from './countryMap'
@@ -77,9 +79,12 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   // The Population switch only changes how the map looks, so tapping and search work
   // the same with it on, and it can be on along with Regions.
   const [isShowingPopulation, setIsShowingPopulation] = useState(false)
-  // The same goes for the IHDI colours, but turning on Regions or IHDI turns
-  // the other off, as their fills would blend into colours that mean neither.
+  // The same goes for the IHDI, population, and area colours, but only one of
+  // them and Regions can be on at once (turnOffOtherFills), as their fills
+  // would blend into colours that mean neither.
   const [isShowingIhdi, setIsShowingIhdi] = useState(false)
+  const [isShowingPopulationHeatmap, setIsShowingPopulationHeatmap] = useState(false)
+  const [isShowingAreaHeatmap, setIsShowingAreaHeatmap] = useState(false)
   // The region under the pointer while Regions is on. Kept outside React
   // state: hover changes often and only affects the map.
   const hoveredGroupIdRef = useRef<string | null>(null)
@@ -151,7 +156,7 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   // country becomes its region, but a selected region has no single country
   // to go back to, so its panel closes.
   function changeShowRegions(shown: boolean) {
-    if (shown) changeShowIhdi(false)
+    if (shown) turnOffOtherFills('regions')
     setRegionsShown(shown)
     if (shown && selectedIndex !== null) {
       const groupId = groupIdOfCountry(selectedIndex)
@@ -167,11 +172,31 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     if (mapRef.current !== null) setPopulationShown(mapRef.current, shown)
   }
 
-  // Goes through changeShowRegions so an open region panel closes too.
+  // Turns off every coloured fill but the one being turned on. Regions goes
+  // through changeShowRegions so an open region panel closes too.
+  function turnOffOtherFills(kept: 'regions' | 'ihdi' | 'population' | 'area') {
+    if (kept !== 'regions' && isShowingRegions) changeShowRegions(false)
+    if (kept !== 'ihdi' && isShowingIhdi) changeShowIhdi(false)
+    if (kept !== 'population' && isShowingPopulationHeatmap) changeShowPopulationHeatmap(false)
+    if (kept !== 'area' && isShowingAreaHeatmap) changeShowAreaHeatmap(false)
+  }
+
   function changeShowIhdi(shown: boolean) {
-    if (shown && isShowingRegions) changeShowRegions(false)
+    if (shown) turnOffOtherFills('ihdi')
     setIsShowingIhdi(shown)
     if (mapRef.current !== null) setIhdiShown(mapRef.current, shown)
+  }
+
+  function changeShowPopulationHeatmap(shown: boolean) {
+    if (shown) turnOffOtherFills('population')
+    setIsShowingPopulationHeatmap(shown)
+    if (mapRef.current !== null) setPopulationHeatmapShown(mapRef.current, shown)
+  }
+
+  function changeShowAreaHeatmap(shown: boolean) {
+    if (shown) turnOffOtherFills('area')
+    setIsShowingAreaHeatmap(shown)
+    if (mapRef.current !== null) setAreaHeatmapShown(mapRef.current, shown)
   }
 
   // Clicking a country's name in a region's panel turns Regions off and
@@ -367,6 +392,10 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         onShowPopulationChange={changeShowPopulation}
         isShowingIhdi={isShowingIhdi}
         onShowIhdiChange={changeShowIhdi}
+        isShowingPopulationHeatmap={isShowingPopulationHeatmap}
+        onShowPopulationHeatmapChange={changeShowPopulationHeatmap}
+        isShowingAreaHeatmap={isShowingAreaHeatmap}
+        onShowAreaHeatmapChange={changeShowAreaHeatmap}
       />
       <CountrySearch
         places={SEARCH_PLACES}
