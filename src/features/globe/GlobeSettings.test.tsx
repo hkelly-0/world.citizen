@@ -125,6 +125,7 @@ describe('GlobeSettings', () => {
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Area' }))
+      expect(popup).toContainElement(screen.getByRole('heading', { name: 'Heatmaps' }))
 
       await userEvent.click(screen.getByRole('button', { name: 'Close' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

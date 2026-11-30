@@ -65,34 +65,34 @@ export function GlobeSettings({
     if (isPopupOpenInHistory()) history.back()
   }
 
-  // The same switches in the panel and the popup, except Regions, Population,
-  // and Area, which only the popup has (below), and the lights' label, which is
-  // longer in the popup.
-  const switches = (populationLabel: string) => (
-    <>
-      <label className="globe-settings__row">
-        {populationLabel}
-        <button
-          className="globe-settings__switch"
-          role="switch"
-          aria-checked={isShowingPopulation}
-          onClick={() => onShowPopulationChange(!isShowingPopulation)}
-        >
-          <span className="globe-settings__switch-knob" />
-        </button>
-      </label>
-      <label className="globe-settings__row">
-        IHDI
-        <button
-          className="globe-settings__switch"
-          role="switch"
-          aria-checked={isShowingIhdi}
-          onClick={() => onShowIhdiChange(!isShowingIhdi)}
-        >
-          <span className="globe-settings__switch-knob" />
-        </button>
-      </label>
-    </>
+  // The lights and IHDI switches are in both the panel and the popup; Regions,
+  // Population, and Area are only in the popup (below), and the lights' label
+  // is longer there.
+  const lightsSwitch = (label: string) => (
+    <label className="globe-settings__row">
+      {label}
+      <button
+        className="globe-settings__switch"
+        role="switch"
+        aria-checked={isShowingPopulation}
+        onClick={() => onShowPopulationChange(!isShowingPopulation)}
+      >
+        <span className="globe-settings__switch-knob" />
+      </button>
+    </label>
+  )
+  const ihdiSwitch = (
+    <label className="globe-settings__row">
+      IHDI
+      <button
+        className="globe-settings__switch"
+        role="switch"
+        aria-checked={isShowingIhdi}
+        onClick={() => onShowIhdiChange(!isShowingIhdi)}
+      >
+        <span className="globe-settings__switch-knob" />
+      </button>
+    </label>
   )
 
   return (
@@ -114,7 +114,8 @@ export function GlobeSettings({
         </button>
         {isOpen && (
           <section className="globe-settings__panel" aria-label="Globe settings">
-            {switches('Population')}
+            {lightsSwitch('Population')}
+            {ihdiSwitch}
           </section>
         )}
       </div>
@@ -136,7 +137,9 @@ export function GlobeSettings({
                 <span className="globe-settings__switch-knob" />
               </button>
             </label>
-            {switches('Population Density Lights')}
+            {lightsSwitch('Population Density Lights')}
+            <h3 className="globe-settings__subtitle">Heatmaps</h3>
+            {ihdiSwitch}
             <label className="globe-settings__row">
               Population
               <button
