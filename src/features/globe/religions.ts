@@ -31,8 +31,8 @@ const RELIGION_COLOURS: Record<ReligionGroup, string> = {
   muslims: 'hsl(135, 85%, 45%)',
   hindus: 'hsl(28, 95%, 55%)',
   buddhists: 'hsl(52, 95%, 55%)',
-  jews: 'hsl(270, 85%, 62%)',
-  otherReligions: 'hsl(325, 90%, 60%)',
+  jews: 'hsl(260, 95%, 60%)',
+  otherReligions: 'hsl(330, 90%, 60%)',
   unaffiliated: 'hsl(0, 0%, 70%)',
 }
 
