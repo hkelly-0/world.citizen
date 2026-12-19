@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Popup } from '../../shared/Popup'
 import { loadExtraGlobeDataLayers } from '../../shared/settings'
+import { RELIGION_LEGEND, STRIPED_RELIGION_MIN_SHARE } from './religions'
 import './GlobeSettings.css'
 
 // The open popup has its own browser history entry (on top of the globe
@@ -158,6 +159,26 @@ export function GlobeSettings({
                 <span className="globe-settings__switch-knob" />
               </button>
             </label>
+            {/* Only while the Religions fill is shown, as it explains its colours. */}
+            {isShowingReligions && (
+              <div className="globe-settings__legend">
+                <ul className="globe-settings__legend-list" aria-label="Religions legend">
+                  {RELIGION_LEGEND.map(({ name, colour }) => (
+                    <li key={name} className="globe-settings__legend-entry">
+                      <span
+                        className="globe-settings__legend-swatch"
+                        style={{ background: colour }}
+                      />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+                <p className="globe-settings__legend-note">
+                  Stripes show the proportion of each religion, including only groups with at least
+                  a {STRIPED_RELIGION_MIN_SHARE}% share.
+                </p>
+              </div>
+            )}
             <h3 className="globe-settings__subtitle">Heatmaps</h3>
             <label className="globe-settings__row">
               Area

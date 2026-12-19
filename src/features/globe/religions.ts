@@ -36,10 +36,26 @@ const RELIGION_COLOURS: Record<ReligionGroup, string> = {
   unaffiliated: 'hsl(0, 0%, 70%)',
 }
 
+// The legend under the globe popup's Religions switch (GlobeSettings.tsx):
+// each group's name and colour, in RELIGION_COLOURS' order.
+const RELIGION_NAMES: Record<ReligionGroup, string> = {
+  christians: 'Christian',
+  muslims: 'Muslim',
+  hindus: 'Hindu',
+  buddhists: 'Buddhist',
+  jews: 'Jewish',
+  otherReligions: 'Other/Folk religions',
+  unaffiliated: 'Unaffiliated',
+}
+
+export const RELIGION_LEGEND: { name: string; colour: string }[] = (
+  Object.keys(RELIGION_COLOURS) as ReligionGroup[]
+).map((group) => ({ name: RELIGION_NAMES[group], colour: RELIGION_COLOURS[group] }))
+
 // Groups with at least this share (in percent of the population) get a stripe.
 // The largest group always gets one, so a country with no other group this
 // large is flat in its colour.
-const STRIPED_RELIGION_MIN_SHARE = 10
+export const STRIPED_RELIGION_MIN_SHARE = 10
 
 // One repeat of the stripes (a stripe of each colour, however many there are)
 // is about 24 CSS pixels wide, measured across the stripes. The stripes run

@@ -105,3 +105,38 @@
   font-size: 1rem;
   font-weight: bold;
 }
+
+/* The Religions legend, under its switch while the fill is shown: one group
+   per line, each with a square of its colour, then a note on the stripes. */
+.globe-settings__legend {
+  padding-bottom: 8px;
+}
+
+.globe-settings__legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  /* Indented, so the list reads as part of the Religions switch above it. */
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+.globe-settings__legend-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.globe-settings__legend-swatch {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.globe-settings__legend-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

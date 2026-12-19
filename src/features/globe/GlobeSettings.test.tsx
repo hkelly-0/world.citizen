@@ -206,6 +206,40 @@ describe('GlobeSettings', () => {
       expect(onShowReligionsChange).toHaveBeenCalledWith(true)
     })
 
+    it('shows the Religions legend only while Religions is on', async () => {
+      saveExtraGlobeDataLayers(true)
+      function renderWithReligions(isShowingReligions: boolean) {
+        return (
+          <GlobeSettings
+            isShowingRegions={false}
+            onShowRegionsChange={() => {}}
+            isShowingPopulation={false}
+            onShowPopulationChange={() => {}}
+            isShowingReligions={isShowingReligions}
+            onShowReligionsChange={() => {}}
+            isShowingIhdi={false}
+            onShowIhdiChange={() => {}}
+            isShowingPopulationHeatmap={false}
+            onShowPopulationHeatmapChange={() => {}}
+            isShowingAreaHeatmap={false}
+            onShowAreaHeatmapChange={() => {}}
+            isRoundingHeatmaps={true}
+            onRoundHeatmapsChange={() => {}}
+          />
+        )
+      }
+      const { rerender } = render(renderWithReligions(false))
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      expect(screen.queryByRole('list', { name: 'Religions legend' })).not.toBeInTheDocument()
+
+      rerender(renderWithReligions(true))
+      const legend = screen.getByRole('list', { name: 'Religions legend' })
+      expect(legend).toHaveTextContent('Christian')
+      expect(legend).toHaveTextContent('Unaffiliated')
+      expect(screen.getAllByRole('listitem')).toHaveLength(7)
+    })
+
     it('flips Population and Area', async () => {
       saveExtraGlobeDataLayers(true)
       const onShowPopulationChange = vi.fn()
