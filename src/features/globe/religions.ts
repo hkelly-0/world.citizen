@@ -48,18 +48,6 @@ const STRIPE_TILE_SIDE = 34
 // The tile is drawn at twice its CSS size, so it stays sharp on phones.
 export const STRIPE_PIXEL_RATIO = 2
 
-// The country's largest group, or null if Pew leaves it out. A tie goes to
-// the group listed first in religions.json (none tie at one decimal place).
-export function largestReligion(isoAlpha3: string): ReligionGroup | null {
-  const shares = RELIGIONS[isoAlpha3]
-  if (shares === null || shares === undefined) return null
-  let largest: ReligionGroup | null = null
-  for (const group of Object.keys(shares) as ReligionGroup[]) {
-    if (largest === null || shares[group] > shares[largest]) largest = group
-  }
-  return largest
-}
-
 // One of a country's stripes: its group, and the part of each repeat it takes.
 export type ReligionStripe = { group: ReligionGroup; width: number }
 
@@ -70,8 +58,8 @@ export type ReligionStripe = { group: ReligionGroup; width: number }
 export function religionStripes(isoAlpha3: string): ReligionStripe[] | null {
   const shares = RELIGIONS[isoAlpha3]
   if (shares === null || shares === undefined) return null
-  // Largest first. The sort keeps ties in religions.json's order, as
-  // largestReligion does.
+  // Largest first. The sort keeps ties in religions.json's order (none tie
+  // at one decimal place).
   const groupsLargestFirst = (Object.keys(shares) as ReligionGroup[]).sort(
     (a, b) => shares[b] - shares[a],
   )

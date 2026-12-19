@@ -2,38 +2,36 @@ import { describe, expect, it } from 'vitest'
 import { countryFacts } from '../../shared/countryFacts'
 import {
   countryOfReligionPattern,
-  largestReligion,
   religionPatternId,
   religionPatternImage,
   religionStripes,
   rgbOf,
 } from './religions'
 
-describe('largestReligion', () => {
-  it("gives a country's largest group", () => {
-    expect(largestReligion('IND')).toBe('hindus')
-    expect(largestReligion('ISR')).toBe('jews')
-    expect(largestReligion('CZE')).toBe('unaffiliated')
+describe('religionStripes', () => {
+  // The group of a country's first stripe.
+  function largestGroup(isoAlpha3: string) {
+    return religionStripes(isoAlpha3)![0].group
+  }
+
+  it("starts with a country's largest group", () => {
+    expect(largestGroup('IND')).toBe('hindus')
+    expect(largestGroup('ISR')).toBe('jews')
+    expect(largestGroup('CZE')).toBe('unaffiliated')
     // Taiwan's folk religions count as other religions.
-    expect(largestReligion('TWN')).toBe('otherReligions')
+    expect(largestGroup('TWN')).toBe('otherReligions')
   })
 
-  it('gives the largest group when none has half', () => {
-    expect(largestReligion('GBR')).toBe('christians')
-    expect(largestReligion('KOR')).toBe('unaffiliated')
-  })
-
-  it('gives null for a country Pew leaves out', () => {
-    expect(largestReligion('VAT')).toBeNull()
+  it('starts with the largest group when none has half', () => {
+    expect(largestGroup('GBR')).toBe('christians')
+    expect(largestGroup('KOR')).toBe('unaffiliated')
   })
 
   it('covers every country but the few Pew leaves out', () => {
-    const missing = Object.keys(countryFacts).filter((code) => largestReligion(code) === null)
+    const missing = Object.keys(countryFacts).filter((code) => religionStripes(code) === null)
     expect(missing).toHaveLength(12)
   })
-})
 
-describe('religionStripes', () => {
   it('stripes the two largest groups, split by their shares between themselves', () => {
     const stripes = religionStripes('NGA')!
     expect(stripes.map((stripe) => stripe.group)).toEqual(['muslims', 'christians'])
