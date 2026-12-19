@@ -20,6 +20,7 @@ import {
   setPopulationHeatmapShown,
   setHeatmapsRounded,
   setPopulationShown,
+  setReligionsShown,
   stopHoverHighlight,
 } from './countryMap'
 import { CountryInfoPanel } from './CountryInfoPanel'
@@ -82,12 +83,13 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   // The Population switch only changes how the map looks, so tapping and search work
   // the same with it on, and it can be on along with Regions.
   const [isShowingPopulation, setIsShowingPopulation] = useState(false)
-  // The same goes for the IHDI, population, and area colours, but only one of
-  // them and Regions can be on at once (turnOffOtherFills), as their fills
-  // would blend into colours that mean neither.
+  // The same goes for the IHDI, population, area, and religion colours, but
+  // only one of them and Regions can be on at once (turnOffOtherFills), as
+  // their fills would blend into colours that mean neither.
   const [isShowingIhdi, setIsShowingIhdi] = useState(false)
   const [isShowingPopulationHeatmap, setIsShowingPopulationHeatmap] = useState(false)
   const [isShowingAreaHeatmap, setIsShowingAreaHeatmap] = useState(false)
+  const [isShowingReligions, setIsShowingReligions] = useState(false)
   // Whether the heatmaps' colours are flat by range, as the map starts, or
   // smooth. Can be flipped with none on. Without Settings' Advanced option the
   // Round to Ranges switch isn't shown, and the IHDI, the only heatmap then,
@@ -184,11 +186,12 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
 
   // Turns off every coloured fill but the one being turned on. Regions goes
   // through changeShowRegions so an open region panel closes too.
-  function turnOffOtherFills(kept: 'regions' | 'ihdi' | 'population' | 'area') {
+  function turnOffOtherFills(kept: 'regions' | 'ihdi' | 'population' | 'area' | 'religions') {
     if (kept !== 'regions' && isShowingRegions) changeShowRegions(false)
     if (kept !== 'ihdi' && isShowingIhdi) changeShowIhdi(false)
     if (kept !== 'population' && isShowingPopulationHeatmap) changeShowPopulationHeatmap(false)
     if (kept !== 'area' && isShowingAreaHeatmap) changeShowAreaHeatmap(false)
+    if (kept !== 'religions' && isShowingReligions) changeShowReligions(false)
   }
 
   function changeShowIhdi(shown: boolean) {
@@ -214,6 +217,12 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     if (mapRef.current !== null) setAreaHeatmapShown(mapRef.current, shown)
   }
 
+  function changeShowReligions(shown: boolean) {
+    if (shown) turnOffOtherFills('religions')
+    setIsShowingReligions(shown)
+    if (mapRef.current !== null) setReligionsShown(mapRef.current, shown)
+  }
+
   // The imagery and ocean are dimmed while any data layer is on, so the layer
   // stands out. Only a change is applied, so nothing is set on the map before
   // a switch is flipped, when its style may still be loading.
@@ -222,7 +231,8 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     isShowingPopulation ||
     isShowingIhdi ||
     isShowingPopulationHeatmap ||
-    isShowingAreaHeatmap
+    isShowingAreaHeatmap ||
+    isShowingReligions
   useEffect(() => {
     const map = mapRef.current
     if (map === null || isAnyDataLayerShown === isImageryDimmedRef.current) return
@@ -424,6 +434,8 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         onShowRegionsChange={changeShowRegions}
         isShowingPopulation={isShowingPopulation}
         onShowPopulationChange={changeShowPopulation}
+        isShowingReligions={isShowingReligions}
+        onShowReligionsChange={changeShowReligions}
         isShowingIhdi={isShowingIhdi}
         onShowIhdiChange={changeShowIhdi}
         isShowingPopulationHeatmap={isShowingPopulationHeatmap}

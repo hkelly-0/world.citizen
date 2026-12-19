@@ -4,7 +4,7 @@ world.citizen is built on the work below. Each item keeps its own licence, whate
 
 ## Country data
 
-`src/data/countries.json`, `src/data/territories.json`, and `src/data/currencies.json` combine these sources:
+`src/data/countries.json`, `src/data/territories.json`, `src/data/currencies.json`, and `src/data/religions.json` combine these sources:
 
 - **Names, native names, capitals, area, and currencies:** [mledoze/countries](https://github.com/mledoze/countries). Contains information from mledoze/countries, which is made available here under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Changes: only the 197 countries and the areas of the territories on the globe are kept, and a few missing second capitals are added (`EXTRA_CAPITALS` in `scripts/make-country-data.mjs`). This data stays available under the ODbL, and the rest of this repo's licence status doesn't restrict it.
 - **Population:** United Nations, Department of Economic and Social Affairs, Population Division (2024), [World Population Prospects 2024](https://population.un.org/wpp/), used under [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Changes: uses the 2025 medium-variant projection, shown rounded and as named ranges.
@@ -15,6 +15,7 @@ world.citizen is built on the work below. Each item keeps its own licence, whate
 
 - **Median income (IHDI breakdown):** World Bank, [Poverty and Inequality Platform](https://pip.worldbank.org/) (release `PIP_RELEASE` in `scripts/make-country-data.mjs`), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: uses the 2024 national median of household income or spending per person, turned from per day into per year and brought to recent US prices by the US consumer price index. Values marked as estimated are the World Bank's model estimates for countries with no survey.
 - **Currency conversion:** World Bank, World Development Indicators, [PPP conversion factor, GDP](https://data.worldbank.org/indicator/PA.NUS.PPP) and [GDP, PPP](https://data.worldbank.org/indicator/NY.GDP.MKTP.PP.CD), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: uses each currency's latest year, leaves out factors older than `OLDEST_FACTOR_YEAR`, and gives monetary unions their members' GDP-weighted average (`scripts/make-currencies.mjs`).
+- **Religions:** Hackett, Stonawski, Tong, Kramer, Shi, and Zanetti (2026), [Religious Composition by Country, 2010-2070](https://www.pewresearch.org/religion/feature/religious-composition-by-country-2010-2070/), Pew Research Center, from its Global Religious Futures Dataset, used under Pew's [terms of use](https://www.pewresearch.org/about/terms-and-conditions/). Changes: uses the 2020 estimates, rounded to one decimal place; countries Pew leaves out (under 100,000 people) have none. Pew Research Center bears no responsibility for the analyses or interpretations of the data presented here.
 
 The UN and UNDP sources don't endorse this project either, and its data may not reflect their latest updates.
 

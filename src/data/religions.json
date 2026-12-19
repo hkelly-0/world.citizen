@@ -1,0 +1,1679 @@
+{
+  "AFG": {
+    "christians": 0,
+    "muslims": 99.9,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "AGO": {
+    "christians": 93,
+    "muslims": 0.3,
+    "unaffiliated": 6.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "ALB": {
+    "christians": 17.8,
+    "muslims": 74.5,
+    "unaffiliated": 7.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "AND": null,
+  "ARE": {
+    "christians": 14.3,
+    "muslims": 72.9,
+    "unaffiliated": 0.3,
+    "hindus": 11.8,
+    "buddhists": 0.2,
+    "jews": 0,
+    "otherReligions": 0.5
+  },
+  "ARG": {
+    "christians": 88.5,
+    "muslims": 0.9,
+    "unaffiliated": 9.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.4,
+    "otherReligions": 1
+  },
+  "ARM": {
+    "christians": 97.3,
+    "muslims": 0.3,
+    "unaffiliated": 1.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.2
+  },
+  "ATG": null,
+  "AUS": {
+    "christians": 46.8,
+    "muslims": 3.5,
+    "unaffiliated": 42.3,
+    "hindus": 3,
+    "buddhists": 2.6,
+    "jews": 0.4,
+    "otherReligions": 1.4
+  },
+  "AUT": {
+    "christians": 68.2,
+    "muslims": 8.3,
+    "unaffiliated": 22.4,
+    "hindus": 0.1,
+    "buddhists": 0.3,
+    "jews": 0.1,
+    "otherReligions": 0.6
+  },
+  "AZE": {
+    "christians": 0.4,
+    "muslims": 94.7,
+    "unaffiliated": 4.8,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.1,
+    "otherReligions": 0
+  },
+  "BDI": {
+    "christians": 95,
+    "muslims": 3,
+    "unaffiliated": 1.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.8
+  },
+  "BEL": {
+    "christians": 51,
+    "muslims": 6.8,
+    "unaffiliated": 39,
+    "hindus": 0.2,
+    "buddhists": 0.2,
+    "jews": 0.3,
+    "otherReligions": 2.6
+  },
+  "BEN": {
+    "christians": 53.2,
+    "muslims": 31.4,
+    "unaffiliated": 4.9,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 10.5
+  },
+  "BFA": {
+    "christians": 28,
+    "muslims": 67.4,
+    "unaffiliated": 0.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 4
+  },
+  "BGD": {
+    "christians": 0.3,
+    "muslims": 91.1,
+    "unaffiliated": 0,
+    "hindus": 7.9,
+    "buddhists": 0.6,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "BGR": {
+    "christians": 79.5,
+    "muslims": 10.3,
+    "unaffiliated": 10,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "BHR": {
+    "christians": 13.7,
+    "muslims": 74,
+    "unaffiliated": 0.3,
+    "hindus": 11.2,
+    "buddhists": 0.2,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "BHS": {
+    "christians": 97.6,
+    "muslims": 0.1,
+    "unaffiliated": 1.9,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "BIH": {
+    "christians": 44.7,
+    "muslims": 53.6,
+    "unaffiliated": 1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "BLR": {
+    "christians": 85.1,
+    "muslims": 0.3,
+    "unaffiliated": 13.8,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.1,
+    "otherReligions": 0.7
+  },
+  "BLZ": {
+    "christians": 74.4,
+    "muslims": 0.2,
+    "unaffiliated": 15.6,
+    "hindus": 0.2,
+    "buddhists": 0.3,
+    "jews": 0.2,
+    "otherReligions": 9.2
+  },
+  "BOL": {
+    "christians": 88.9,
+    "muslims": 0,
+    "unaffiliated": 9.5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.5
+  },
+  "BRA": {
+    "christians": 80.7,
+    "muslims": 0,
+    "unaffiliated": 13.5,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 5.7
+  },
+  "BRB": {
+    "christians": 77.3,
+    "muslims": 0.7,
+    "unaffiliated": 20.1,
+    "hindus": 0.5,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 1.2
+  },
+  "BRN": {
+    "christians": 6.7,
+    "muslims": 82.2,
+    "unaffiliated": 0.2,
+    "hindus": 1.3,
+    "buddhists": 6.3,
+    "jews": 0,
+    "otherReligions": 3.4
+  },
+  "BTN": {
+    "christians": 0.6,
+    "muslims": 0.2,
+    "unaffiliated": 0,
+    "hindus": 22.5,
+    "buddhists": 74.7,
+    "jews": 0,
+    "otherReligions": 1.9
+  },
+  "BWA": {
+    "christians": 82.3,
+    "muslims": 0.3,
+    "unaffiliated": 14.7,
+    "hindus": 0.1,
+    "buddhists": 0.2,
+    "jews": 0,
+    "otherReligions": 2.3
+  },
+  "CAF": {
+    "christians": 90.7,
+    "muslims": 6.2,
+    "unaffiliated": 0.5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.6
+  },
+  "CAN": {
+    "christians": 53.3,
+    "muslims": 4.9,
+    "unaffiliated": 34.6,
+    "hindus": 1.5,
+    "buddhists": 1.7,
+    "jews": 0.9,
+    "otherReligions": 3
+  },
+  "CHE": {
+    "christians": 61.6,
+    "muslims": 6.1,
+    "unaffiliated": 30.8,
+    "hindus": 0.5,
+    "buddhists": 0.6,
+    "jews": 0.2,
+    "otherReligions": 0.2
+  },
+  "CHL": {
+    "christians": 68.3,
+    "muslims": 0.1,
+    "unaffiliated": 30.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.1,
+    "otherReligions": 1.2
+  },
+  "CHN": {
+    "christians": 1.8,
+    "muslims": 1.8,
+    "unaffiliated": 89.6,
+    "hindus": 0,
+    "buddhists": 3.7,
+    "jews": 0,
+    "otherReligions": 3
+  },
+  "CIV": {
+    "christians": 44.9,
+    "muslims": 46.3,
+    "unaffiliated": 5.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 3.2
+  },
+  "CMR": {
+    "christians": 69.8,
+    "muslims": 25.2,
+    "unaffiliated": 2.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.9
+  },
+  "COD": {
+    "christians": 96.3,
+    "muslims": 1.3,
+    "unaffiliated": 1.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.3
+  },
+  "COG": {
+    "christians": 92.2,
+    "muslims": 1.5,
+    "unaffiliated": 5.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.1
+  },
+  "COL": {
+    "christians": 86.2,
+    "muslims": 0,
+    "unaffiliated": 9.9,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 3.8
+  },
+  "COM": {
+    "christians": 0.5,
+    "muslims": 98.3,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.1
+  },
+  "CPV": {
+    "christians": 78.3,
+    "muslims": 0.3,
+    "unaffiliated": 20.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.8
+  },
+  "CRI": {
+    "christians": 87.9,
+    "muslims": 0,
+    "unaffiliated": 10.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.1,
+    "otherReligions": 1.9
+  },
+  "CUB": {
+    "christians": 60.7,
+    "muslims": 0.1,
+    "unaffiliated": 21.6,
+    "hindus": 0.2,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 17.4
+  },
+  "CYP": {
+    "christians": 67.7,
+    "muslims": 24.4,
+    "unaffiliated": 6.6,
+    "hindus": 0.3,
+    "buddhists": 0.6,
+    "jews": 0,
+    "otherReligions": 0.5
+  },
+  "CZE": {
+    "christians": 26.4,
+    "muslims": 0.3,
+    "unaffiliated": 72.8,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "DEU": {
+    "christians": 56.2,
+    "muslims": 6.5,
+    "unaffiliated": 36.1,
+    "hindus": 0.2,
+    "buddhists": 0.3,
+    "jews": 0.1,
+    "otherReligions": 0.4
+  },
+  "DJI": {
+    "christians": 1.1,
+    "muslims": 97.7,
+    "unaffiliated": 1.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "DMA": null,
+  "DNK": {
+    "christians": 76.9,
+    "muslims": 4.2,
+    "unaffiliated": 16.6,
+    "hindus": 0.4,
+    "buddhists": 0.7,
+    "jews": 0.1,
+    "otherReligions": 1
+  },
+  "DOM": {
+    "christians": 77.6,
+    "muslims": 0,
+    "unaffiliated": 19.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.7
+  },
+  "DZA": {
+    "christians": 0.3,
+    "muslims": 98.4,
+    "unaffiliated": 1.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "ECU": {
+    "christians": 88.5,
+    "muslims": 0,
+    "unaffiliated": 8.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 3
+  },
+  "EGY": {
+    "christians": 4.8,
+    "muslims": 95.2,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "ERI": {
+    "christians": 46.7,
+    "muslims": 51.7,
+    "unaffiliated": 1.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "ESP": {
+    "christians": 69.5,
+    "muslims": 3.6,
+    "unaffiliated": 26.4,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.4
+  },
+  "EST": {
+    "christians": 52.6,
+    "muslims": 0.6,
+    "unaffiliated": 43.6,
+    "hindus": 0.1,
+    "buddhists": 0.2,
+    "jews": 0.1,
+    "otherReligions": 2.8
+  },
+  "ETH": {
+    "christians": 61.6,
+    "muslims": 36.2,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.1
+  },
+  "FIN": {
+    "christians": 72.3,
+    "muslims": 1.6,
+    "unaffiliated": 25,
+    "hindus": 0.1,
+    "buddhists": 0.3,
+    "jews": 0.1,
+    "otherReligions": 0.5
+  },
+  "FJI": {
+    "christians": 69.5,
+    "muslims": 5.8,
+    "unaffiliated": 0.3,
+    "hindus": 24.1,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "FRA": {
+    "christians": 46.5,
+    "muslims": 9.1,
+    "unaffiliated": 42.6,
+    "hindus": 0.1,
+    "buddhists": 0.7,
+    "jews": 0.7,
+    "otherReligions": 0.3
+  },
+  "FSM": {
+    "christians": 98.8,
+    "muslims": 0,
+    "unaffiliated": 0.7,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.4
+  },
+  "GAB": {
+    "christians": 83.7,
+    "muslims": 8.6,
+    "unaffiliated": 5.8,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.9
+  },
+  "GBR": {
+    "christians": 49.4,
+    "muslims": 6.4,
+    "unaffiliated": 40.2,
+    "hindus": 1.7,
+    "buddhists": 0.5,
+    "jews": 0.4,
+    "otherReligions": 1.4
+  },
+  "GEO": {
+    "christians": 88.2,
+    "muslims": 10.5,
+    "unaffiliated": 1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "GHA": {
+    "christians": 71.3,
+    "muslims": 19.9,
+    "unaffiliated": 1.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 7.8
+  },
+  "GIN": {
+    "christians": 11.7,
+    "muslims": 86.8,
+    "unaffiliated": 1.3,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "GMB": {
+    "christians": 2.9,
+    "muslims": 97,
+    "unaffiliated": 0,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "GNB": {
+    "christians": 21.7,
+    "muslims": 56,
+    "unaffiliated": 11.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 10.7
+  },
+  "GNQ": {
+    "christians": 88.7,
+    "muslims": 4,
+    "unaffiliated": 5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.1,
+    "otherReligions": 2.1
+  },
+  "GRC": {
+    "christians": 89.5,
+    "muslims": 5.1,
+    "unaffiliated": 4.7,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.5
+  },
+  "GRD": {
+    "christians": 87.5,
+    "muslims": 0.4,
+    "unaffiliated": 5.8,
+    "hindus": 0.2,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 6.2
+  },
+  "GTM": {
+    "christians": 92,
+    "muslims": 0,
+    "unaffiliated": 6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2
+  },
+  "GUY": {
+    "christians": 65.9,
+    "muslims": 6.5,
+    "unaffiliated": 2.9,
+    "hindus": 23.4,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.2
+  },
+  "HND": {
+    "christians": 88.5,
+    "muslims": 0,
+    "unaffiliated": 9.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.8
+  },
+  "HRV": {
+    "christians": 90.9,
+    "muslims": 1.4,
+    "unaffiliated": 6.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.1
+  },
+  "HTI": {
+    "christians": 88.7,
+    "muslims": 0,
+    "unaffiliated": 9.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.8
+  },
+  "HUN": {
+    "christians": 72.4,
+    "muslims": 0.1,
+    "unaffiliated": 27,
+    "hindus": 0.1,
+    "buddhists": 0.2,
+    "jews": 0.1,
+    "otherReligions": 0.1
+  },
+  "IDN": {
+    "christians": 10.3,
+    "muslims": 87,
+    "unaffiliated": 0.1,
+    "hindus": 1.6,
+    "buddhists": 0.7,
+    "jews": 0,
+    "otherReligions": 0.4
+  },
+  "IND": {
+    "christians": 2.2,
+    "muslims": 15.2,
+    "unaffiliated": 0,
+    "hindus": 79.4,
+    "buddhists": 0.7,
+    "jews": 0,
+    "otherReligions": 2.5
+  },
+  "IRL": {
+    "christians": 81.2,
+    "muslims": 1.7,
+    "unaffiliated": 15.6,
+    "hindus": 0.7,
+    "buddhists": 0.2,
+    "jews": 0.1,
+    "otherReligions": 0.5
+  },
+  "IRN": {
+    "christians": 0.1,
+    "muslims": 99.8,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "IRQ": {
+    "christians": 0.4,
+    "muslims": 99.5,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "ISL": {
+    "christians": 74.9,
+    "muslims": 1.2,
+    "unaffiliated": 19.8,
+    "hindus": 0.2,
+    "buddhists": 1.3,
+    "jews": 0.2,
+    "otherReligions": 2.4
+  },
+  "ISR": {
+    "christians": 1.9,
+    "muslims": 14.7,
+    "unaffiliated": 4.4,
+    "hindus": 0.2,
+    "buddhists": 0,
+    "jews": 77,
+    "otherReligions": 1.8
+  },
+  "ITA": {
+    "christians": 80.5,
+    "muslims": 4.4,
+    "unaffiliated": 13.3,
+    "hindus": 0.4,
+    "buddhists": 0.6,
+    "jews": 0.1,
+    "otherReligions": 0.7
+  },
+  "JAM": {
+    "christians": 68.6,
+    "muslims": 0,
+    "unaffiliated": 23.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 7.6
+  },
+  "JOR": {
+    "christians": 2.8,
+    "muslims": 97.1,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "JPN": {
+    "christians": 2.2,
+    "muslims": 0.2,
+    "unaffiliated": 57.5,
+    "hindus": 0,
+    "buddhists": 37.2,
+    "jews": 0,
+    "otherReligions": 2.9
+  },
+  "KAZ": {
+    "christians": 19.3,
+    "muslims": 77.9,
+    "unaffiliated": 2.5,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "KEN": {
+    "christians": 85.7,
+    "muslims": 10.9,
+    "unaffiliated": 1.6,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.7
+  },
+  "KGZ": {
+    "christians": 5.8,
+    "muslims": 91.7,
+    "unaffiliated": 1.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.3
+  },
+  "KHM": {
+    "christians": 0.3,
+    "muslims": 2,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 97.1,
+    "jews": 0,
+    "otherReligions": 0.5
+  },
+  "KIR": {
+    "christians": 97.6,
+    "muslims": 0.1,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.2
+  },
+  "KNA": null,
+  "KOR": {
+    "christians": 32,
+    "muslims": 0.3,
+    "unaffiliated": 48.3,
+    "hindus": 0.1,
+    "buddhists": 19,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "KWT": {
+    "christians": 10.5,
+    "muslims": 80.2,
+    "unaffiliated": 0.2,
+    "hindus": 8.5,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "LAO": {
+    "christians": 1.5,
+    "muslims": 0,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 64.2,
+    "jews": 0,
+    "otherReligions": 34.2
+  },
+  "LBN": {
+    "christians": 27.9,
+    "muslims": 67.8,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 4.3
+  },
+  "LBR": {
+    "christians": 85.2,
+    "muslims": 12.7,
+    "unaffiliated": 1.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1
+  },
+  "LBY": {
+    "christians": 0.5,
+    "muslims": 99,
+    "unaffiliated": 0,
+    "hindus": 0.1,
+    "buddhists": 0.3,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "LCA": {
+    "christians": 91.7,
+    "muslims": 0.1,
+    "unaffiliated": 5.9,
+    "hindus": 0.3,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2
+  },
+  "LIE": null,
+  "LKA": {
+    "christians": 5.6,
+    "muslims": 10.2,
+    "unaffiliated": 0.1,
+    "hindus": 14.5,
+    "buddhists": 69.6,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "LSO": {
+    "christians": 97.3,
+    "muslims": 0.2,
+    "unaffiliated": 1.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.7
+  },
+  "LTU": {
+    "christians": 92.2,
+    "muslims": 0.1,
+    "unaffiliated": 7.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "LUX": {
+    "christians": 65.9,
+    "muslims": 1.8,
+    "unaffiliated": 25.3,
+    "hindus": 0.4,
+    "buddhists": 0.5,
+    "jews": 0.5,
+    "otherReligions": 5.7
+  },
+  "LVA": {
+    "christians": 77.3,
+    "muslims": 0.7,
+    "unaffiliated": 17,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0.2,
+    "otherReligions": 4.7
+  },
+  "MAR": {
+    "christians": 0.1,
+    "muslims": 99.7,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "MCO": null,
+  "MDA": {
+    "christians": 99.5,
+    "muslims": 0.2,
+    "unaffiliated": 0.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "MDG": {
+    "christians": 74.2,
+    "muslims": 1.2,
+    "unaffiliated": 22.3,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.2
+  },
+  "MDV": {
+    "christians": 1.6,
+    "muslims": 94.1,
+    "unaffiliated": 0.1,
+    "hindus": 2.5,
+    "buddhists": 1.3,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "MEX": {
+    "christians": 89.2,
+    "muslims": 0,
+    "unaffiliated": 10.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "MHL": null,
+  "MKD": {
+    "christians": 64.7,
+    "muslims": 34.7,
+    "unaffiliated": 0.5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "MLI": {
+    "christians": 2.6,
+    "muslims": 94.1,
+    "unaffiliated": 2.5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.8
+  },
+  "MLT": {
+    "christians": 88.6,
+    "muslims": 3.6,
+    "unaffiliated": 5.2,
+    "hindus": 1.4,
+    "buddhists": 0.6,
+    "jews": 0.3,
+    "otherReligions": 0.2
+  },
+  "MMR": {
+    "christians": 6.1,
+    "muslims": 3.3,
+    "unaffiliated": 0.1,
+    "hindus": 0.4,
+    "buddhists": 89.1,
+    "jews": 0,
+    "otherReligions": 1
+  },
+  "MNE": {
+    "christians": 76,
+    "muslims": 21.3,
+    "unaffiliated": 1.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.5
+  },
+  "MNG": {
+    "christians": 1.3,
+    "muslims": 3.5,
+    "unaffiliated": 40.8,
+    "hindus": 0,
+    "buddhists": 51.1,
+    "jews": 0,
+    "otherReligions": 3.2
+  },
+  "MOZ": {
+    "christians": 61.3,
+    "muslims": 19.4,
+    "unaffiliated": 14.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 4.9
+  },
+  "MRT": {
+    "christians": 0.2,
+    "muslims": 99.2,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.5
+  },
+  "MUS": {
+    "christians": 32.9,
+    "muslims": 17.5,
+    "unaffiliated": 0.8,
+    "hindus": 48.3,
+    "buddhists": 0.4,
+    "jews": 0,
+    "otherReligions": 0.2
+  },
+  "MWI": {
+    "christians": 87.4,
+    "muslims": 11.6,
+    "unaffiliated": 0.9,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "MYS": {
+    "christians": 9.2,
+    "muslims": 64.1,
+    "unaffiliated": 0.8,
+    "hindus": 6.1,
+    "buddhists": 18.9,
+    "jews": 0,
+    "otherReligions": 0.9
+  },
+  "NAM": {
+    "christians": 90.5,
+    "muslims": 0.1,
+    "unaffiliated": 5.6,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 3.6
+  },
+  "NER": {
+    "christians": 0.6,
+    "muslims": 98.1,
+    "unaffiliated": 1.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "NGA": {
+    "christians": 43.4,
+    "muslims": 56.1,
+    "unaffiliated": 0.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.2
+  },
+  "NIC": {
+    "christians": 84.8,
+    "muslims": 0,
+    "unaffiliated": 13.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.9
+  },
+  "NLD": {
+    "christians": 35.1,
+    "muslims": 5.5,
+    "unaffiliated": 54.1,
+    "hindus": 0.6,
+    "buddhists": 0.3,
+    "jews": 0.2,
+    "otherReligions": 4.2
+  },
+  "NOR": {
+    "christians": 71.4,
+    "muslims": 4.1,
+    "unaffiliated": 22.5,
+    "hindus": 0.2,
+    "buddhists": 0.7,
+    "jews": 0.1,
+    "otherReligions": 1
+  },
+  "NPL": {
+    "christians": 1.8,
+    "muslims": 5.1,
+    "unaffiliated": 0,
+    "hindus": 81.2,
+    "buddhists": 8.2,
+    "jews": 0,
+    "otherReligions": 3.8
+  },
+  "NRU": null,
+  "NZL": {
+    "christians": 40.3,
+    "muslims": 1.4,
+    "unaffiliated": 51.4,
+    "hindus": 2.8,
+    "buddhists": 1.2,
+    "jews": 0.1,
+    "otherReligions": 2.9
+  },
+  "OMN": {
+    "christians": 8.1,
+    "muslims": 81.8,
+    "unaffiliated": 0.1,
+    "hindus": 9.5,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.4
+  },
+  "PAK": {
+    "christians": 1.3,
+    "muslims": 96.5,
+    "unaffiliated": 0,
+    "hindus": 2.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "PAN": {
+    "christians": 91.2,
+    "muslims": 0.1,
+    "unaffiliated": 6.2,
+    "hindus": 0.1,
+    "buddhists": 0.2,
+    "jews": 0.2,
+    "otherReligions": 2.1
+  },
+  "PER": {
+    "christians": 94.5,
+    "muslims": 0,
+    "unaffiliated": 5.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "PHL": {
+    "christians": 91.5,
+    "muslims": 6.5,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2
+  },
+  "PLW": null,
+  "PNG": {
+    "christians": 99.1,
+    "muslims": 0.1,
+    "unaffiliated": 0.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.5
+  },
+  "POL": {
+    "christians": 91.2,
+    "muslims": 0,
+    "unaffiliated": 8.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "PRK": {
+    "christians": 0.4,
+    "muslims": 0,
+    "unaffiliated": 72.9,
+    "hindus": 0,
+    "buddhists": 1.5,
+    "jews": 0,
+    "otherReligions": 25.2
+  },
+  "PRT": {
+    "christians": 85.1,
+    "muslims": 0.4,
+    "unaffiliated": 13.8,
+    "hindus": 0.2,
+    "buddhists": 0.2,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "PRY": {
+    "christians": 93.5,
+    "muslims": 0,
+    "unaffiliated": 4.2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.2
+  },
+  "PSE": {
+    "christians": 1,
+    "muslims": 99,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "QAT": {
+    "christians": 12.5,
+    "muslims": 75.9,
+    "unaffiliated": 0.3,
+    "hindus": 10.6,
+    "buddhists": 0.2,
+    "jews": 0,
+    "otherReligions": 0.4
+  },
+  "ROU": {
+    "christians": 98.5,
+    "muslims": 0.4,
+    "unaffiliated": 0.9,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "RUS": {
+    "christians": 69.9,
+    "muslims": 8.2,
+    "unaffiliated": 20.2,
+    "hindus": 0.1,
+    "buddhists": 0.4,
+    "jews": 0.1,
+    "otherReligions": 1.2
+  },
+  "RWA": {
+    "christians": 97,
+    "muslims": 1.8,
+    "unaffiliated": 1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "SAU": {
+    "christians": 4.4,
+    "muslims": 92.7,
+    "unaffiliated": 0.1,
+    "hindus": 2.6,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "SDN": {
+    "christians": 0.5,
+    "muslims": 98.9,
+    "unaffiliated": 0.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "SEN": {
+    "christians": 2.4,
+    "muslims": 97.6,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "SGP": {
+    "christians": 18.8,
+    "muslims": 16.1,
+    "unaffiliated": 19.9,
+    "hindus": 5.3,
+    "buddhists": 30.8,
+    "jews": 0,
+    "otherReligions": 9.1
+  },
+  "SLB": {
+    "christians": 95,
+    "muslims": 0.3,
+    "unaffiliated": 0.3,
+    "hindus": 0,
+    "buddhists": 0.3,
+    "jews": 0,
+    "otherReligions": 4
+  },
+  "SLE": {
+    "christians": 19.8,
+    "muslims": 80.1,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "SLV": {
+    "christians": 87.1,
+    "muslims": 0,
+    "unaffiliated": 11.9,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1
+  },
+  "SMR": null,
+  "SOM": {
+    "christians": 0,
+    "muslims": 99.8,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "SRB": {
+    "christians": 91.5,
+    "muslims": 4.4,
+    "unaffiliated": 4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "SSD": {
+    "christians": 60.5,
+    "muslims": 6.2,
+    "unaffiliated": 0.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 32.8
+  },
+  "STP": {
+    "christians": 84.4,
+    "muslims": 0.1,
+    "unaffiliated": 9.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 5.8
+  },
+  "SUR": {
+    "christians": 52.8,
+    "muslims": 13.1,
+    "unaffiliated": 8.1,
+    "hindus": 22.5,
+    "buddhists": 0.4,
+    "jews": 0,
+    "otherReligions": 3.1
+  },
+  "SVK": {
+    "christians": 73.7,
+    "muslims": 0.1,
+    "unaffiliated": 25.3,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.7
+  },
+  "SVN": {
+    "christians": 65.4,
+    "muslims": 1.6,
+    "unaffiliated": 32.3,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "SWE": {
+    "christians": 60.8,
+    "muslims": 8.1,
+    "unaffiliated": 28.9,
+    "hindus": 0.5,
+    "buddhists": 0.8,
+    "jews": 0.2,
+    "otherReligions": 0.8
+  },
+  "SWZ": {
+    "christians": 93.2,
+    "muslims": 0.1,
+    "unaffiliated": 6.2,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.3
+  },
+  "SYC": {
+    "christians": 94,
+    "muslims": 0.9,
+    "unaffiliated": 2.4,
+    "hindus": 1.4,
+    "buddhists": 0.8,
+    "jews": 0,
+    "otherReligions": 0.6
+  },
+  "SYR": {
+    "christians": 3.8,
+    "muslims": 94.2,
+    "unaffiliated": 2,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "TCD": {
+    "christians": 38.9,
+    "muslims": 56.4,
+    "unaffiliated": 3.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.6
+  },
+  "TGO": {
+    "christians": 56.9,
+    "muslims": 16.1,
+    "unaffiliated": 8,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 19
+  },
+  "THA": {
+    "christians": 1,
+    "muslims": 4.5,
+    "unaffiliated": 0,
+    "hindus": 0,
+    "buddhists": 94.4,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "TJK": {
+    "christians": 1,
+    "muslims": 98.9,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "TKM": {
+    "christians": 5.6,
+    "muslims": 94.3,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "TLS": {
+    "christians": 99.5,
+    "muslims": 0.3,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "TON": {
+    "christians": 97.8,
+    "muslims": 0.1,
+    "unaffiliated": 0.6,
+    "hindus": 0.1,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 1.5
+  },
+  "TTO": {
+    "christians": 70,
+    "muslims": 5.5,
+    "unaffiliated": 2.4,
+    "hindus": 20.6,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.4
+  },
+  "TUN": {
+    "christians": 0.2,
+    "muslims": 99.3,
+    "unaffiliated": 0.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "TUR": {
+    "christians": 0.1,
+    "muslims": 97.1,
+    "unaffiliated": 2.5,
+    "hindus": 0,
+    "buddhists": 0.1,
+    "jews": 0,
+    "otherReligions": 0.1
+  },
+  "TUV": null,
+  "TWN": {
+    "christians": 5.5,
+    "muslims": 0.5,
+    "unaffiliated": 23.1,
+    "hindus": 0,
+    "buddhists": 19.2,
+    "jews": 0,
+    "otherReligions": 51.7
+  },
+  "TZA": {
+    "christians": 64.7,
+    "muslims": 29.9,
+    "unaffiliated": 3.5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2
+  },
+  "UGA": {
+    "christians": 87.7,
+    "muslims": 11.4,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0.7
+  },
+  "UKR": {
+    "christians": 83.4,
+    "muslims": 0.6,
+    "unaffiliated": 15.1,
+    "hindus": 0,
+    "buddhists": 0.3,
+    "jews": 0.1,
+    "otherReligions": 0.4
+  },
+  "URY": {
+    "christians": 44.5,
+    "muslims": 0.1,
+    "unaffiliated": 52.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0.5,
+    "otherReligions": 2.5
+  },
+  "USA": {
+    "christians": 64,
+    "muslims": 1.2,
+    "unaffiliated": 29.7,
+    "hindus": 0.9,
+    "buddhists": 1.3,
+    "jews": 1.7,
+    "otherReligions": 1.2
+  },
+  "UZB": {
+    "christians": 2.8,
+    "muslims": 95.6,
+    "unaffiliated": 0.6,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1
+  },
+  "VAT": null,
+  "VCT": {
+    "christians": 86.3,
+    "muslims": 0.1,
+    "unaffiliated": 7.9,
+    "hindus": 0.1,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 5.6
+  },
+  "VEN": {
+    "christians": 88.1,
+    "muslims": 0,
+    "unaffiliated": 9.7,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.1
+  },
+  "VNM": {
+    "christians": 8.3,
+    "muslims": 0.1,
+    "unaffiliated": 67.7,
+    "hindus": 0,
+    "buddhists": 23,
+    "jews": 0,
+    "otherReligions": 0.9
+  },
+  "VUT": {
+    "christians": 83.5,
+    "muslims": 0,
+    "unaffiliated": 1.4,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 15.1
+  },
+  "WSM": {
+    "christians": 97.6,
+    "muslims": 0,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 2.2
+  },
+  "XKX": {
+    "christians": 5.6,
+    "muslims": 94.3,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "YEM": {
+    "christians": 0.1,
+    "muslims": 99.9,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 0
+  },
+  "ZAF": {
+    "christians": 85.3,
+    "muslims": 1.6,
+    "unaffiliated": 3.1,
+    "hindus": 1.1,
+    "buddhists": 0,
+    "jews": 0.1,
+    "otherReligions": 8.9
+  },
+  "ZMB": {
+    "christians": 98.3,
+    "muslims": 0.5,
+    "unaffiliated": 0.1,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.1
+  },
+  "ZWE": {
+    "christians": 87.2,
+    "muslims": 0.5,
+    "unaffiliated": 10.5,
+    "hindus": 0,
+    "buddhists": 0,
+    "jews": 0,
+    "otherReligions": 1.7
+  }
+}

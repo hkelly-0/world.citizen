@@ -90,8 +90,13 @@
   transform: translateX(20px);
 }
 
-/* The switches in the popup, which has its own background. */
+/* The switches in the popup, which has its own background. On short screens
+   (e.g. a phone with the Religions legend showing) they scroll, so the popup
+   stays within the screen and its Close button stays inside it: min-height 0
+   lets this flex child shrink below its content's height. */
 .globe-settings__popup-switches {
+  min-height: 0;
+  overflow-y: auto;
   color: #f2f4f8;
 }
 
@@ -104,4 +109,41 @@
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   font-size: 1rem;
   font-weight: bold;
+}
+
+/* The Religions legend, under its switch while the fill is shown: one group
+   per line, each with a square of its colour, then a note on the stripes. */
+.globe-settings__legend {
+  padding-bottom: 8px;
+}
+
+.globe-settings__legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  /* Indented, so the list reads as part of the Religions switch above it. */
+  padding: 0 0 0 32px;
+  list-style: none;
+  /* The same size as the note on the stripes under it. */
+  font-size: 0.85rem;
+}
+
+.globe-settings__legend-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.globe-settings__legend-swatch {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.globe-settings__legend-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
 }

@@ -138,6 +138,18 @@ export function Credits({ onBack }: { onBack: () => void }) {
             euro) gets its members' average, weighted by GDP.
           </p>
           <p className="credits__entry">
+            <strong>Religions:</strong> Pew Research Center,{' '}
+            <ExternalLink href="https://www.pewresearch.org/religion/feature/religious-composition-by-country-2010-2070/">
+              Religious Composition by Country, 2010-2070
+            </ExternalLink>{' '}
+            (2026), under Pew's{' '}
+            <ExternalLink href="https://www.pewresearch.org/about/terms-and-conditions/">
+              terms of use
+            </ExternalLink>
+            . Uses the 2020 estimates. Pew Research Center bears no responsibility for the analyses
+            or interpretations of the data presented here.
+          </p>
+          <p className="credits__entry">
             The UN and UNDP don't endorse this app, and its data may not reflect their latest
             updates.
           </p>
