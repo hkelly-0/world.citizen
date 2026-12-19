@@ -1,8 +1,8 @@
 // The Religions fill (the globe popup's Religions switch): each country
-// coloured by its two largest religious groups in Pew's 2020 estimates
-// (src/data/religions.json), as diagonal stripes whose widths follow the two
-// groups' shares, or flat in the largest group's colour when the second is
-// small (SECOND_RELIGION_MIN_SHARE). Shown and hidden in countryMap.ts, which
+// coloured by its larger religious groups in Pew's 2020 estimates
+// (src/data/religions.json), as diagonal stripes whose widths follow the
+// groups' shares, or flat in the largest group's colour when no other group is
+// large enough (STRIPED_RELIGION_MIN_SHARE). Shown and hidden in countryMap.ts, which
 // adds this layer to the map's style and draws each country's stripes
 // (religionPatternImage) when MapLibre first needs them.
 import type { ExpressionSpecification, LayerSpecification } from 'maplibre-gl'
@@ -36,12 +36,13 @@ const RELIGION_COLOURS: Record<ReligionGroup, string> = {
   unaffiliated: 'hsl(0, 0%, 70%)',
 }
 
-// A second-largest group under this share (in percent of the population)
-// leaves the country flat in its largest group's colour.
-const SECOND_RELIGION_MIN_SHARE = 10
+// Groups with at least this share (in percent of the population) get a stripe.
+// The largest group always gets one, so a country with no other group this
+// large is flat in its colour.
+const STRIPED_RELIGION_MIN_SHARE = 10
 
-// One repeat of the stripes (a stripe of each colour) is about 24 CSS pixels
-// wide, measured across the stripes. The stripes run at 45°, so a square tile
+// One repeat of the stripes (a stripe of each colour, however many there are)
+// is about 24 CSS pixels wide, measured across the stripes. The stripes run at 45°, so a square tile
 // of this side repeats them every side / √2 pixels.
 const STRIPE_TILE_SIDE = 34
 // The tile is drawn at twice its CSS size, so it stays sharp on phones.
@@ -59,32 +60,27 @@ export function largestReligion(isoAlpha3: string): ReligionGroup | null {
   return largest
 }
 
-// How a country's stripes are drawn: its largest group, its second-largest
-// (null when under SECOND_RELIGION_MIN_SHARE, so the country is flat), and the
-// part of each repeat the largest group's stripe takes, from the two groups'
-// shares between themselves (1 when flat). Null if Pew leaves the country out.
-export type ReligionStripes = {
-  largest: ReligionGroup
-  second: ReligionGroup | null
-  largestWidth: number
-}
+// One of a country's stripes: its group, and the part of each repeat it takes.
+export type ReligionStripe = { group: ReligionGroup; width: number }
 
-export function religionStripes(isoAlpha3: string): ReligionStripes | null {
+// A country's stripes, largest group first: the largest group and every other
+// group with at least STRIPED_RELIGION_MIN_SHARE. Their widths follow their
+// shares between themselves and add up to 1; a flat country has one stripe of
+// width 1. Null if Pew leaves the country out.
+export function religionStripes(isoAlpha3: string): ReligionStripe[] | null {
   const shares = RELIGIONS[isoAlpha3]
   if (shares === null || shares === undefined) return null
-  const largest = largestReligion(isoAlpha3)
-  if (largest === null) return null
-  // The largest of the other groups; a tie goes to the group listed first.
-  let second: ReligionGroup | null = null
-  for (const group of Object.keys(shares) as ReligionGroup[]) {
-    if (group === largest) continue
-    if (second === null || shares[group] > shares[second]) second = group
-  }
-  if (second === null || shares[second] < SECOND_RELIGION_MIN_SHARE) {
-    return { largest, second: null, largestWidth: 1 }
-  }
-  const largestWidth = shares[largest] / (shares[largest] + shares[second])
-  return { largest, second, largestWidth }
+  // Largest first. The sort keeps ties in religions.json's order, as
+  // largestReligion does.
+  const groupsLargestFirst = (Object.keys(shares) as ReligionGroup[]).sort(
+    (a, b) => shares[b] - shares[a],
+  )
+  const striped = groupsLargestFirst.filter(
+    (group, index) => index === 0 || shares[group] >= STRIPED_RELIGION_MIN_SHARE,
+  )
+  let stripedTotal = 0
+  for (const group of striped) stripedTotal += shares[group]
+  return striped.map((group) => ({ group, width: shares[group] / stripedTotal }))
 }
 
 // The name of a country's stripes image, as MapLibre knows it.
@@ -109,9 +105,7 @@ export function religionPatternImage(
 ): { width: number; height: number; data: Uint8Array } | null {
   const stripes = religionStripes(isoAlpha3)
   if (stripes === null) return null
-  const largestColour = rgbOf(RELIGION_COLOURS[stripes.largest])
-  const secondColour =
-    stripes.second === null ? largestColour : rgbOf(RELIGION_COLOURS[stripes.second])
+  const colours = stripes.map((stripe) => rgbOf(RELIGION_COLOURS[stripe.group]))
 
   const side = STRIPE_TILE_SIDE * STRIPE_PIXEL_RATIO
   const data = new Uint8Array(side * side * 4)
@@ -121,7 +115,15 @@ export function religionPatternImage(
       // with the same x + y lie on one diagonal, and the tile's edges line up
       // with the next tile's, as x + y wraps around every side pixels.
       const alongRepeat = ((x + y + 1) % side) / side
-      const colour = alongRepeat < stripes.largestWidth ? largestColour : secondColour
+      // The stripe this falls in: the first whose far edge is past it. The
+      // last stripe also takes anything rounding leaves past the others.
+      let stripeIndex = 0
+      let farEdge = stripes[0].width
+      while (alongRepeat >= farEdge && stripeIndex < stripes.length - 1) {
+        stripeIndex++
+        farEdge += stripes[stripeIndex].width
+      }
+      const colour = colours[stripeIndex]
       const index = (y * side + x) * 4
       data[index] = colour[0]
       data[index + 1] = colour[1]

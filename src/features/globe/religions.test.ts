@@ -35,18 +35,30 @@ describe('largestReligion', () => {
 
 describe('religionStripes', () => {
   it('stripes the two largest groups, split by their shares between themselves', () => {
-    const stripes = religionStripes('NGA')
-    expect(stripes?.largest).toBe('muslims')
-    expect(stripes?.second).toBe('christians')
-    expect(stripes?.largestWidth).toBeCloseTo(56.1 / (56.1 + 43.4))
+    const stripes = religionStripes('NGA')!
+    expect(stripes.map((stripe) => stripe.group)).toEqual(['muslims', 'christians'])
+    expect(stripes[0].width).toBeCloseTo(56.1 / (56.1 + 43.4))
+    expect(stripes[1].width).toBeCloseTo(43.4 / (56.1 + 43.4))
   })
 
-  it('stripes a second group with at least a tenth of the people', () => {
-    expect(religionStripes('IND')?.second).toBe('muslims')
+  it('stripes every group with at least a tenth of the people, largest first', () => {
+    const stripes = religionStripes('SGP')!
+    expect(stripes.map((stripe) => stripe.group)).toEqual([
+      'buddhists',
+      'unaffiliated',
+      'christians',
+      'muslims',
+    ])
+    expect(stripes[3].width).toBeCloseTo(16.1 / (30.8 + 19.9 + 18.8 + 16.1))
   })
 
-  it('is flat when the second group is small', () => {
-    expect(religionStripes('IRN')).toEqual({ largest: 'muslims', second: null, largestWidth: 1 })
+  it('stripes a group with exactly a tenth of the people', () => {
+    // Bulgaria's unaffiliated are 10%.
+    expect(religionStripes('BGR')!.map((stripe) => stripe.group)).toContain('unaffiliated')
+  })
+
+  it('is flat when every other group is small', () => {
+    expect(religionStripes('IRN')).toEqual([{ group: 'muslims', width: 1 }])
   })
 
   it('gives null for a country Pew leaves out', () => {
@@ -89,8 +101,16 @@ describe('religionPatternImage', () => {
         hinduPixels++
       }
     }
-    const width = religionStripes('IND')!.largestWidth
+    const width = religionStripes('IND')![0].width
     expect(hinduPixels / (image.width * image.height)).toBeCloseTo(width, 1)
+  })
+
+  it('gives each of several stripes its colour', () => {
+    // Singapore: Buddhists, the unaffiliated, Christians, and Muslims.
+    const image = religionPatternImage('SGP')!
+    const colours = new Set<string>()
+    for (let x = 0; x < image.width; x++) colours.add(pixelAt(image, x, 0).join())
+    expect(colours.size).toBe(4)
   })
 
   it('lines up with the next tile, so the stripes run on across tiles', () => {
