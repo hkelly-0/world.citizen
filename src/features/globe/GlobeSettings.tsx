@@ -119,7 +119,7 @@ export function GlobeSettings({
         </button>
         {isOpen && (
           <section className="globe-settings__panel" aria-label="Globe settings">
-            {lightsSwitch('Population')}
+            {lightsSwitch('Pop. Lights')}
             {ihdiSwitch}
           </section>
         )}
@@ -142,7 +142,7 @@ export function GlobeSettings({
                 <span className="globe-settings__switch-knob" />
               </button>
             </label>
-            {lightsSwitch('Population Density Lights')}
+            {lightsSwitch('Population Lights')}
             <h3 className="globe-settings__subtitle">Heatmaps</h3>
             <label className="globe-settings__row">
               Area

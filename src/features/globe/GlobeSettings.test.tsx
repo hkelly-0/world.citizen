@@ -45,7 +45,7 @@ describe('GlobeSettings', () => {
 
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
     await userEvent.click(gear)
-    expect(screen.getByRole('switch', { name: 'Population' })).not.toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Pop. Lights' })).not.toBeChecked()
     expect(screen.getByRole('switch', { name: 'IHDI' })).not.toBeChecked()
     // Regions and the population and area colours are only in the popup.
     expect(screen.queryByRole('switch', { name: 'Regions' })).not.toBeInTheDocument()
@@ -54,7 +54,7 @@ describe('GlobeSettings', () => {
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })
 
-  it('flips Population without touching Regions', async () => {
+  it('flips Pop. Lights without touching Regions', async () => {
     const onShowRegionsChange = vi.fn()
     const onShowPopulationChange = vi.fn()
     render(
@@ -75,7 +75,7 @@ describe('GlobeSettings', () => {
     )
 
     await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
-    await userEvent.click(screen.getByRole('switch', { name: 'Population' }))
+    await userEvent.click(screen.getByRole('switch', { name: 'Pop. Lights' }))
 
     expect(onShowPopulationChange).toHaveBeenCalledWith(true)
     expect(onShowRegionsChange).not.toHaveBeenCalled()
@@ -127,9 +127,7 @@ describe('GlobeSettings', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
       const popup = screen.getByRole('dialog', { name: 'Extra Data Layers' })
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Regions' }))
-      expect(popup).toContainElement(
-        screen.getByRole('switch', { name: 'Population Density Lights' }),
-      )
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population Lights' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Area' }))
