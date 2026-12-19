@@ -11,6 +11,8 @@ function renderWithSwitchesOff() {
       onShowRegionsChange={() => {}}
       isShowingPopulation={false}
       onShowPopulationChange={() => {}}
+      isShowingReligions={false}
+      onShowReligionsChange={() => {}}
       isShowingIhdi={false}
       onShowIhdiChange={() => {}}
       isShowingPopulationHeatmap={false}
@@ -31,6 +33,8 @@ describe('GlobeSettings', () => {
         onShowRegionsChange={() => {}}
         isShowingPopulation={false}
         onShowPopulationChange={() => {}}
+        isShowingReligions={false}
+        onShowReligionsChange={() => {}}
         isShowingIhdi={false}
         onShowIhdiChange={() => {}}
         isShowingPopulationHeatmap={false}
@@ -63,6 +67,8 @@ describe('GlobeSettings', () => {
         onShowRegionsChange={onShowRegionsChange}
         isShowingPopulation={false}
         onShowPopulationChange={onShowPopulationChange}
+        isShowingReligions={false}
+        onShowReligionsChange={() => {}}
         isShowingIhdi={false}
         onShowIhdiChange={() => {}}
         isShowingPopulationHeatmap={false}
@@ -91,6 +97,8 @@ describe('GlobeSettings', () => {
         onShowRegionsChange={onShowRegionsChange}
         isShowingPopulation={false}
         onShowPopulationChange={onShowPopulationChange}
+        isShowingReligions={false}
+        onShowReligionsChange={() => {}}
         isShowingIhdi={false}
         onShowIhdiChange={onShowIhdiChange}
         isShowingPopulationHeatmap={false}
@@ -128,6 +136,7 @@ describe('GlobeSettings', () => {
       const popup = screen.getByRole('dialog', { name: 'Extra Data Layers' })
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Regions' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population Lights' }))
+      expect(popup).toContainElement(screen.getByRole('switch', { name: 'Religions' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'IHDI' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Population' }))
       expect(popup).toContainElement(screen.getByRole('switch', { name: 'Area' }))
@@ -146,6 +155,8 @@ describe('GlobeSettings', () => {
           onShowRegionsChange={onShowRegionsChange}
           isShowingPopulation={false}
           onShowPopulationChange={() => {}}
+          isShowingReligions={false}
+          onShowReligionsChange={() => {}}
           isShowingIhdi={false}
           onShowIhdiChange={() => {}}
           isShowingPopulationHeatmap={false}
@@ -165,6 +176,36 @@ describe('GlobeSettings', () => {
       expect(onShowRegionsChange).toHaveBeenCalledWith(false)
     })
 
+    it('flips Religions', async () => {
+      saveExtraGlobeDataLayers(true)
+      const onShowReligionsChange = vi.fn()
+      render(
+        <GlobeSettings
+          isShowingRegions={false}
+          onShowRegionsChange={() => {}}
+          isShowingPopulation={false}
+          onShowPopulationChange={() => {}}
+          isShowingReligions={false}
+          onShowReligionsChange={onShowReligionsChange}
+          isShowingIhdi={false}
+          onShowIhdiChange={() => {}}
+          isShowingPopulationHeatmap={false}
+          onShowPopulationHeatmapChange={() => {}}
+          isShowingAreaHeatmap={false}
+          onShowAreaHeatmapChange={() => {}}
+          isRoundingHeatmaps={true}
+          onRoundHeatmapsChange={() => {}}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Globe settings' }))
+      const toggle = screen.getByRole('switch', { name: 'Religions' })
+      expect(toggle).not.toBeChecked()
+      await userEvent.click(toggle)
+
+      expect(onShowReligionsChange).toHaveBeenCalledWith(true)
+    })
+
     it('flips Population and Area', async () => {
       saveExtraGlobeDataLayers(true)
       const onShowPopulationChange = vi.fn()
@@ -176,6 +217,8 @@ describe('GlobeSettings', () => {
           onShowRegionsChange={() => {}}
           isShowingPopulation={false}
           onShowPopulationChange={onShowPopulationChange}
+          isShowingReligions={false}
+          onShowReligionsChange={() => {}}
           isShowingIhdi={false}
           onShowIhdiChange={() => {}}
           isShowingPopulationHeatmap={false}
@@ -207,6 +250,8 @@ describe('GlobeSettings', () => {
           onShowRegionsChange={() => {}}
           isShowingPopulation={false}
           onShowPopulationChange={() => {}}
+          isShowingReligions={false}
+          onShowReligionsChange={() => {}}
           isShowingIhdi={false}
           onShowIhdiChange={() => {}}
           isShowingPopulationHeatmap={false}
@@ -235,6 +280,8 @@ describe('GlobeSettings', () => {
           onShowRegionsChange={onShowRegionsChange}
           isShowingPopulation={false}
           onShowPopulationChange={() => {}}
+          isShowingReligions={false}
+          onShowReligionsChange={() => {}}
           isShowingIhdi={false}
           onShowIhdiChange={() => {}}
           isShowingPopulationHeatmap={false}

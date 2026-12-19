@@ -14,6 +14,8 @@ type GlobeSettingsProps = {
   onShowRegionsChange: (shown: boolean) => void
   isShowingPopulation: boolean
   onShowPopulationChange: (shown: boolean) => void
+  isShowingReligions: boolean
+  onShowReligionsChange: (shown: boolean) => void
   isShowingIhdi: boolean
   onShowIhdiChange: (shown: boolean) => void
   isShowingPopulationHeatmap: boolean
@@ -29,7 +31,7 @@ type GlobeSettingsProps = {
 // with every setting off.
 // With Settings' "Globe: show extra data layers" on, the gear opens
 // the switches in a popup instead of a panel under it, closed by its Close
-// button, tapping the dimmed screen, Escape, or back. Regions, the
+// button, tapping the dimmed screen, Escape, or back. Regions, Religions, the
 // population and area colours, and Round to Ranges are only in the popup; with
 // the option off, they stay as the globe screen starts them (Round to Ranges
 // off, so the IHDI is smooth).
@@ -38,6 +40,8 @@ export function GlobeSettings({
   onShowRegionsChange,
   isShowingPopulation,
   onShowPopulationChange,
+  isShowingReligions,
+  onShowReligionsChange,
   isShowingIhdi,
   onShowIhdiChange,
   isShowingPopulationHeatmap,
@@ -71,7 +75,7 @@ export function GlobeSettings({
   }
 
   // The lights and IHDI switches are in both the panel and the popup; Regions,
-  // Population, and Area are only in the popup (below), and the lights' label
+  // Religions, Population, and Area are only in the popup (below), and the lights' label
   // is longer there.
   const lightsSwitch = (label: string) => (
     <label className="globe-settings__row">
@@ -143,6 +147,17 @@ export function GlobeSettings({
               </button>
             </label>
             {lightsSwitch('Population Lights')}
+            <label className="globe-settings__row">
+              Religions
+              <button
+                className="globe-settings__switch"
+                role="switch"
+                aria-checked={isShowingReligions}
+                onClick={() => onShowReligionsChange(!isShowingReligions)}
+              >
+                <span className="globe-settings__switch-knob" />
+              </button>
+            </label>
             <h3 className="globe-settings__subtitle">Heatmaps</h3>
             <label className="globe-settings__row">
               Area

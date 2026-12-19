@@ -33,9 +33,9 @@ import {
   heatmapLayer,
   IHDI_HEATMAP,
   POPULATION_HEATMAP,
-  type Heatmap,
 } from './heatmaps'
 import { mainLandmassCentre, mainLandmassWidthKm } from './mainLandmass'
+import { largestReligion, RELIGION_FILL, religionLayer } from './religions'
 import { regionBounds, regionCentre, regionWidthKm } from './regionBounds'
 import {
   chooseTappedIndex,
@@ -167,13 +167,15 @@ function countryFillsOpacity(
 // a tapped feature can be turned back into its CountryShape. The 197 countries
 // carry their group's id and colour as "groupId" and "groupColour", and their
 // real or else estimated IHDI as "ihdi" (null if they have neither), and their
-// "population" and "areaKm2"; other map areas have none of these. Shapes with a disputed border carry
+// "population" and "areaKm2", and those Pew covers their largest religious
+// group as "religion"; other map areas have none of these. Shapes with a disputed border carry
 // "bordersDrawnSeparately", as BORDER_LINE_FEATURES draws their outlines; so
 // does Antarctica, whose polygon has added edges along the pole.
 const COUNTRY_FEATURES: FeatureCollection = {
   type: 'FeatureCollection',
   features: COUNTRY_SHAPES.map((shape, index) => {
     const facts = shape.isoAlpha3 === null ? undefined : countryFacts[shape.isoAlpha3]
+    const religion = shape.isoAlpha3 === null ? null : largestReligion(shape.isoAlpha3)
     const geometry = prepareGeometryForFlatMap(shape.geometry)
     const bordersDrawnSeparately =
       SHAPES_WITH_DISPUTED_BORDERS.has(shape.name) || hasPoleEdges(geometry)
@@ -191,6 +193,7 @@ const COUNTRY_FEATURES: FeatureCollection = {
               population: facts.population,
               areaKm2: facts.areaKm2,
             }),
+        ...(religion === null ? {} : { religion }),
         ...(bordersDrawnSeparately ? { bordersDrawnSeparately: true } : {}),
       },
     }
@@ -324,6 +327,7 @@ const MAP_STYLE: StyleSpecification = {
     heatmapLayer(AREA_HEATMAP),
     heatmapLayer(POPULATION_HEATMAP),
     heatmapLayer(IHDI_HEATMAP),
+    religionLayer(),
     {
       // Hidden (so no tiles load) until setPopulationShown shows it.
       id: 'population-lights',
@@ -433,25 +437,40 @@ export function setHeatmapsRounded(map: MapLibreMap, rounded: boolean) {
 
 // Shows or hides the fills coloured by each country's IHDI.
 export function setIhdiShown(map: MapLibreMap, shown: boolean) {
-  setHeatmapShown(map, IHDI_HEATMAP, shown)
+  setDataFillShown(map, IHDI_HEATMAP, shown)
 }
 
 // Shows or hides the fills coloured by each country's population.
 export function setPopulationHeatmapShown(map: MapLibreMap, shown: boolean) {
-  setHeatmapShown(map, POPULATION_HEATMAP, shown)
+  setDataFillShown(map, POPULATION_HEATMAP, shown)
 }
 
 // Shows or hides the fills coloured by each country's area.
 export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
-  setHeatmapShown(map, AREA_HEATMAP, shown)
+  setDataFillShown(map, AREA_HEATMAP, shown)
 }
 
-// Shows or hides a heatmap, then takes the hover and selection overlay off
-// the countries that any shown heatmap colours, as those highlight them
+// Shows or hides the fills coloured by each country's largest religion.
+export function setReligionsShown(map: MapLibreMap, shown: boolean) {
+  setDataFillShown(map, RELIGION_FILL, shown)
+}
+
+// Every fill coloured by a country's data: the heatmaps and Religions.
+const DATA_FILLS: { layerId: string; filter: ExpressionSpecification }[] = [
+  ...HEATMAPS,
+  RELIGION_FILL,
+]
+
+// Shows or hides a data fill, then takes the hover and selection overlay off
+// the countries that any shown data fill colours, as those highlight them
 // themselves (DATA_FILL_OPACITY in heatmaps.ts).
-function setHeatmapShown(map: MapLibreMap, heatmap: Heatmap, shown: boolean) {
-  map.setLayoutProperty(heatmap.layerId, 'visibility', shown ? 'visible' : 'none')
-  const shownFilters = HEATMAPS.filter(
+function setDataFillShown(
+  map: MapLibreMap,
+  fill: { layerId: string; filter: ExpressionSpecification },
+  shown: boolean,
+) {
+  map.setLayoutProperty(fill.layerId, 'visibility', shown ? 'visible' : 'none')
+  const shownFilters = DATA_FILLS.filter(
     (other) => map.getLayoutProperty(other.layerId, 'visibility') === 'visible',
   ).map((other) => other.filter)
   const coloredByDataFill: ExpressionSpecification | null =

@@ -37,7 +37,7 @@ const IHDI_RANGE_COLORS = [
 ]
 // Every heatmap's opacity, for a country neither hovered nor selected.
 const DATA_FILL_BASE_OPACITY = 0.5
-// While a data fill (IHDI, population, or area) is on, a hovered or selected
+// While a data fill (IHDI, population, area, or religions) is on, a hovered or selected
 // country is highlighted like a region with Regions on: its own colour gets
 // stronger, by the same steps as the group tint, instead of the white or
 // yellow overlay, which muddies the fill's colour.
@@ -186,8 +186,9 @@ export function heatmapLayer(heatmap: Heatmap): LayerSpecification {
   }
 }
 
-// A data fill's opacity, stronger for the hovered and selected country.
-const DATA_FILL_OPACITY: ExpressionSpecification = [
+// A data fill's opacity, stronger for the hovered and selected country. Also
+// used by the Religions fill (religions.ts).
+export const DATA_FILL_OPACITY: ExpressionSpecification = [
   'case',
   ['boolean', ['feature-state', 'selected'], false],
   DATA_FILL_SELECTED_OPACITY,
