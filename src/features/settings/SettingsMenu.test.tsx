@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadCurrency, type CountryIcon } from '../../shared/settings'
+import { loadCurrency, loadExtraGlobeDataLayers, type CountryIcon } from '../../shared/settings'
 import { QUESTION_IDS, type QuestionId } from '../flashcards/deck'
 import { SettingsMenu } from './SettingsMenu'
 
@@ -104,6 +104,36 @@ describe('SettingsMenu', () => {
     await userEvent.selectOptions(currency, 'CAD')
     expect(currency).toHaveDisplayValue('Canadian dollar (CAD)')
     expect(loadCurrency().code).toBe('CAD')
+  })
+
+  it('saves the extra globe data layers switch, which starts off', async () => {
+    render(<SavingSettingsMenu learnedQuestionIds={QUESTION_IDS} onSave={vi.fn()} />)
+    const option = screen.getByRole('checkbox', { name: 'Globe: show extra data layers' })
+    expect(screen.getByText('Advanced')).toBeInTheDocument()
+    expect(option).not.toBeChecked()
+
+    await userEvent.click(option)
+    expect(option).toBeChecked()
+    expect(loadExtraGlobeDataLayers()).toBe(true)
+    await userEvent.click(option)
+    expect(option).not.toBeChecked()
+    expect(loadExtraGlobeDataLayers()).toBe(false)
+  })
+
+  it('says where to find the extra globe data layers when turning them on, not off', async () => {
+    render(<SavingSettingsMenu learnedQuestionIds={QUESTION_IDS} onSave={vi.fn()} />)
+    const option = screen.getByRole('checkbox', { name: 'Globe: show extra data layers' })
+
+    await userEvent.click(option)
+    const popup = screen.getByRole('dialog', { name: 'Enabled' })
+    expect(popup).toHaveTextContent(
+      'On the Globe page, open Extra Data Layer options by tapping the gear icon.',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(option)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('asks "Are you sure?" before opening the Passport editor, and can be cancelled', async () => {

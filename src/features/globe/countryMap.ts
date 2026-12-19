@@ -23,6 +23,18 @@ import {
 } from './disputedBorders'
 import { hasPoleEdges, outlineWithoutPoleEdges, prepareGeometryForFlatMap } from './flatMapGeometry'
 import { focusZoomFor, WIDE_SCREEN_MIN_PX } from './focusZoom'
+import {
+  AREA_HEATMAP,
+  GROUP_HOVERED_OPACITY,
+  GROUP_OPACITY,
+  GROUP_SELECTED_OPACITY,
+  HEATMAPS,
+  heatmapColor,
+  heatmapLayer,
+  IHDI_HEATMAP,
+  POPULATION_HEATMAP,
+  type Heatmap,
+} from './heatmaps'
 import { mainLandmassCentre, mainLandmassWidthKm } from './mainLandmass'
 import { regionBounds, regionCentre, regionWidthKm } from './regionBounds'
 import {
@@ -81,12 +93,6 @@ const COUNTRY_BORDERS_FILTER: ExpressionSpecification = [
 ]
 const SOLID_BORDER_LINES_FILTER: ExpressionSpecification = ['==', ['get', 'disputed'], false]
 const DASHED_BORDER_LINES_FILTER: ExpressionSpecification = ['==', ['get', 'disputed'], true]
-// The country group tint over the satellite imagery (the region globe and the
-// globe screen's Regions setting), stronger for the region under the
-// pointer and the one selected.
-const GROUP_OPACITY = 0.45
-const GROUP_HOVERED_OPACITY = 0.65
-const GROUP_SELECTED_OPACITY = 0.8
 
 // NASA Blue Marble satellite imagery, cut into tiles by
 // scripts/make-background-tiles.sh.
@@ -102,28 +108,15 @@ const SATELLITE_MAX_DETAIL_ZOOM = 6
 const POPULATION_TILES = '/tiles/population/{z}/{x}/{y}.webp'
 // As far as the globe zooms in (MAX_ZOOM_AT_EQUATOR in zoomLimits.ts).
 const POPULATION_MAX_DETAIL_ZOOM = 7
-// The imagery and the ocean beyond it are dimmed so the lights stand out.
-const POPULATION_SATELLITE_BRIGHTNESS = 0.45
-const POPULATION_OCEAN_COLOR = '#030810'
+// The imagery and the ocean beyond it are dimmed so the lights stand out, and
+// so do the globe screen's other data layers (setImageryDimmed).
+const DIMMED_SATELLITE_BRIGHTNESS = 0.45
+const DIMMED_OCEAN_COLOR = '#030810'
 // MapLibre's default, undimmed.
 const FULL_SATELLITE_BRIGHTNESS = 1
 // Fainter borders, so they don't compete with the lights.
 const POPULATION_BORDER_OPACITY = 0.6
 const FULL_BORDER_OPACITY = 1
-
-// The IHDI colours (the globe screen's IHDI setting): the lowest value is a
-// dark reddish purple, fading through red at IHDI_RED_VALUE, orange midway
-// between red and yellow, and yellow at IHDI_YELLOW_VALUE, to green at the
-// highest value.
-// These are raw IHDIs: the app shows them multiplied by 10, as 4.0 and 7.5.
-const IHDI_RED_VALUE = 0.4
-const IHDI_YELLOW_VALUE = 0.75
-const IHDI_ORANGE_COLOR = '#ff8c1a'
-const IHDI_LOWEST_COLOR = '#6b0f4e'
-const IHDI_LOW_COLOR = '#e5262b'
-const IHDI_MIDDLE_COLOR = '#ffe135'
-const IHDI_HIGH_COLOR = '#1fb141'
-const IHDI_OPACITY = 0.5
 
 // The map is a globe when zoomed out and blends into a flat map between these
 // zoom levels. MapLibre's built-in 'globe' only goes flat at zoom 11-12, which
@@ -142,19 +135,39 @@ export const COUNTRY_SHAPES = loadCountryShapes()
 // scripts/make-country-group-colours.mjs.
 const GROUP_COLOURS: Record<string, string> = groupColoursJson
 
-// The ends of the IHDI colour scale. Estimated values fall within the real ones
-// today, but are included so a future estimate can't fall off the scale.
-const IHDI_VALUES = Object.values(countryFacts).flatMap(
-  (facts) => facts.ihdi ?? facts.ihdiEstimate ?? [],
-)
-const LOWEST_IHDI = Math.min(...IHDI_VALUES)
-const HIGHEST_IHDI = Math.max(...IHDI_VALUES)
+// The "country-fills" overlay's opacity. `coloredByDataFill` matches the
+// countries a shown data fill colours (null when none is shown): those get
+// no hover or selection overlay, as the data fill highlights them itself.
+function countryFillsOpacity(
+  coloredByDataFill: ExpressionSpecification | null,
+): ExpressionSpecification {
+  const selectedOpacity: ExpressionSpecification | number =
+    coloredByDataFill === null ? SELECTED_OPACITY : ['case', coloredByDataFill, 0, SELECTED_OPACITY]
+  const hoveredOpacity: ExpressionSpecification | number =
+    coloredByDataFill === null ? HOVERED_OPACITY : ['case', coloredByDataFill, 0, HOVERED_OPACITY]
+  return [
+    'case',
+    ['boolean', ['feature-state', 'correct'], false],
+    ANSWER_OPACITY,
+    ['boolean', ['feature-state', 'wrong'], false],
+    // "wrongFadeIn" (0 to 1) lets the red fade in; MapLibre doesn't
+    // animate feature-state changes itself.
+    ['*', ANSWER_OPACITY, ['coalesce', ['feature-state', 'wrongFadeIn'], 1]],
+    ['boolean', ['feature-state', 'highlighted'], false],
+    HIGHLIGHTED_OPACITY,
+    ['boolean', ['feature-state', 'selected'], false],
+    selectedOpacity,
+    ['boolean', ['feature-state', 'hovered'], false],
+    hoveredOpacity,
+    0,
+  ]
+}
 
 // MapLibre needs GeoJSON. Each feature's id is its index in COUNTRY_SHAPES, so
 // a tapped feature can be turned back into its CountryShape. The 197 countries
 // carry their group's id and colour as "groupId" and "groupColour", and their
-// real or else estimated IHDI as "ihdi" (null if they have neither); other map
-// areas have none of these. Shapes with a disputed border carry
+// real or else estimated IHDI as "ihdi" (null if they have neither), and their
+// "population" and "areaKm2"; other map areas have none of these. Shapes with a disputed border carry
 // "bordersDrawnSeparately", as BORDER_LINE_FEATURES draws their outlines; so
 // does Antarctica, whose polygon has added edges along the pole.
 const COUNTRY_FEATURES: FeatureCollection = {
@@ -175,6 +188,8 @@ const COUNTRY_FEATURES: FeatureCollection = {
               groupId: facts.groupId,
               groupColour: GROUP_COLOURS[facts.groupId],
               ihdi: facts.ihdi ?? facts.ihdiEstimate,
+              population: facts.population,
+              areaKm2: facts.areaKm2,
             }),
         ...(bordersDrawnSeparately ? { bordersDrawnSeparately: true } : {}),
       },
@@ -305,33 +320,10 @@ const MAP_STYLE: StyleSpecification = {
   layers: [
     { id: 'ocean', type: 'background', paint: { 'background-color': OCEAN_COLOR } },
     { id: 'satellite-imagery', type: 'raster', source: 'satellite' },
-    {
-      // Hidden until setIhdiShown shows it. Above the group tint (added under
-      // this layer by styleWithGroups) and under the lights and highlights.
-      id: 'country-ihdi',
-      type: 'fill',
-      source: 'countries',
-      layout: { visibility: 'none' },
-      filter: ['!=', ['get', 'ihdi'], null],
-      paint: {
-        'fill-color': [
-          'interpolate',
-          ['linear'],
-          ['get', 'ihdi'],
-          LOWEST_IHDI,
-          IHDI_LOWEST_COLOR,
-          IHDI_RED_VALUE,
-          IHDI_LOW_COLOR,
-          (IHDI_RED_VALUE + IHDI_YELLOW_VALUE) / 2,
-          IHDI_ORANGE_COLOR,
-          IHDI_YELLOW_VALUE,
-          IHDI_MIDDLE_COLOR,
-          HIGHEST_IHDI,
-          IHDI_HIGH_COLOR,
-        ],
-        'fill-opacity': IHDI_OPACITY,
-      },
-    },
+    // Only one is shown at a time (turnOffOtherFills in GlobeView.tsx).
+    heatmapLayer(AREA_HEATMAP),
+    heatmapLayer(POPULATION_HEATMAP),
+    heatmapLayer(IHDI_HEATMAP),
     {
       // Hidden (so no tiles load) until setPopulationShown shows it.
       id: 'population-lights',
@@ -361,22 +353,7 @@ const MAP_STYLE: StyleSpecification = {
           SELECTED_COLOR,
           HOVERED_COLOR,
         ],
-        'fill-opacity': [
-          'case',
-          ['boolean', ['feature-state', 'correct'], false],
-          ANSWER_OPACITY,
-          ['boolean', ['feature-state', 'wrong'], false],
-          // "wrongFadeIn" (0 to 1) lets the red fade in; MapLibre doesn't
-          // animate feature-state changes itself.
-          ['*', ANSWER_OPACITY, ['coalesce', ['feature-state', 'wrongFadeIn'], 1]],
-          ['boolean', ['feature-state', 'highlighted'], false],
-          HIGHLIGHTED_OPACITY,
-          ['boolean', ['feature-state', 'selected'], false],
-          SELECTED_OPACITY,
-          ['boolean', ['feature-state', 'hovered'], false],
-          HOVERED_OPACITY,
-          0,
-        ],
+        'fill-opacity': countryFillsOpacity(null),
       },
     },
     {
@@ -446,21 +423,57 @@ export function setGroupTintShown(map: MapLibreMap, shown: boolean) {
   map.setLayoutProperty('country-groups', 'visibility', shown ? 'visible' : 'none')
 }
 
-// Shows or hides the fills coloured by each country's IHDI.
-export function setIhdiShown(map: MapLibreMap, shown: boolean) {
-  map.setLayoutProperty('country-ihdi', 'visibility', shown ? 'visible' : 'none')
+// Colours every heatmap flat by range (rounded, as the map starts), or
+// smoothly between the ranges' colours.
+export function setHeatmapsRounded(map: MapLibreMap, rounded: boolean) {
+  for (const heatmap of HEATMAPS) {
+    map.setPaintProperty(heatmap.layerId, 'fill-color', heatmapColor(heatmap, rounded))
+  }
 }
 
-// Shows the population lights and dims the imagery and borders around them, or
-// undoes all of it.
-export function setPopulationShown(map: MapLibreMap, shown: boolean) {
-  map.setLayoutProperty('population-lights', 'visibility', shown ? 'visible' : 'none')
+// Shows or hides the fills coloured by each country's IHDI.
+export function setIhdiShown(map: MapLibreMap, shown: boolean) {
+  setHeatmapShown(map, IHDI_HEATMAP, shown)
+}
+
+// Shows or hides the fills coloured by each country's population.
+export function setPopulationHeatmapShown(map: MapLibreMap, shown: boolean) {
+  setHeatmapShown(map, POPULATION_HEATMAP, shown)
+}
+
+// Shows or hides the fills coloured by each country's area.
+export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
+  setHeatmapShown(map, AREA_HEATMAP, shown)
+}
+
+// Shows or hides a heatmap, then takes the hover and selection overlay off
+// the countries that any shown heatmap colours, as those highlight them
+// themselves (DATA_FILL_OPACITY in heatmaps.ts).
+function setHeatmapShown(map: MapLibreMap, heatmap: Heatmap, shown: boolean) {
+  map.setLayoutProperty(heatmap.layerId, 'visibility', shown ? 'visible' : 'none')
+  const shownFilters = HEATMAPS.filter(
+    (other) => map.getLayoutProperty(other.layerId, 'visibility') === 'visible',
+  ).map((other) => other.filter)
+  const coloredByDataFill: ExpressionSpecification | null =
+    shownFilters.length === 0 ? null : ['any', ...shownFilters]
+  map.setPaintProperty('country-fills', 'fill-opacity', countryFillsOpacity(coloredByDataFill))
+}
+
+// Dims the satellite imagery and darkens the ocean, or undoes both. The globe
+// screen dims them while any of its data layers is on, the lights included.
+export function setImageryDimmed(map: MapLibreMap, dimmed: boolean) {
   map.setPaintProperty(
     'satellite-imagery',
     'raster-brightness-max',
-    shown ? POPULATION_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS,
+    dimmed ? DIMMED_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS,
   )
-  map.setPaintProperty('ocean', 'background-color', shown ? POPULATION_OCEAN_COLOR : OCEAN_COLOR)
+  map.setPaintProperty('ocean', 'background-color', dimmed ? DIMMED_OCEAN_COLOR : OCEAN_COLOR)
+}
+
+// Shows the population lights and fades the borders around them, or undoes
+// both. The imagery is dimmed separately (setImageryDimmed).
+export function setPopulationShown(map: MapLibreMap, shown: boolean) {
+  map.setLayoutProperty('population-lights', 'visibility', shown ? 'visible' : 'none')
   for (const layerId of BORDER_LAYER_IDS) {
     map.setPaintProperty(
       layerId,

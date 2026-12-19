@@ -15,6 +15,10 @@ import {
   setGroupFeatureState,
   setGroupTintShown,
   setIhdiShown,
+  setImageryDimmed,
+  setAreaHeatmapShown,
+  setPopulationHeatmapShown,
+  setHeatmapsRounded,
   setPopulationShown,
   stopHoverHighlight,
 } from './countryMap'
@@ -22,6 +26,7 @@ import { CountryInfoPanel } from './CountryInfoPanel'
 import { CountrySearch } from './CountrySearch'
 import { WIDE_SCREEN_MIN_PX } from './focusZoom'
 import { GlobeSettings } from './GlobeSettings'
+import { loadExtraGlobeDataLayers } from '../../shared/settings'
 import { RegionInfoPanel } from './RegionInfoPanel'
 import { searchPlacesFromShapes } from './countryNameSearch'
 import './GlobeView.css'
@@ -77,9 +82,19 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   // The Population switch only changes how the map looks, so tapping and search work
   // the same with it on, and it can be on along with Regions.
   const [isShowingPopulation, setIsShowingPopulation] = useState(false)
-  // The same goes for the IHDI colours, but turning on Regions or IHDI turns
-  // the other off, as their fills would blend into colours that mean neither.
+  // The same goes for the IHDI, population, and area colours, but only one of
+  // them and Regions can be on at once (turnOffOtherFills), as their fills
+  // would blend into colours that mean neither.
   const [isShowingIhdi, setIsShowingIhdi] = useState(false)
+  const [isShowingPopulationHeatmap, setIsShowingPopulationHeatmap] = useState(false)
+  const [isShowingAreaHeatmap, setIsShowingAreaHeatmap] = useState(false)
+  // Whether the heatmaps' colours are flat by range, as the map starts, or
+  // smooth. Can be flipped with none on. Without Settings' Advanced option the
+  // Round to Ranges switch isn't shown, and the IHDI, the only heatmap then,
+  // is smooth.
+  const [isRoundingHeatmaps, setIsRoundingHeatmaps] = useState(loadExtraGlobeDataLayers)
+  // Whether the imagery is dimmed on the map now (see the effect below).
+  const isImageryDimmedRef = useRef(false)
   // The region under the pointer while Regions is on. Kept outside React
   // state: hover changes often and only affects the map.
   const hoveredGroupIdRef = useRef<string | null>(null)
@@ -151,7 +166,7 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   // country becomes its region, but a selected region has no single country
   // to go back to, so its panel closes.
   function changeShowRegions(shown: boolean) {
-    if (shown) changeShowIhdi(false)
+    if (shown) turnOffOtherFills('regions')
     setRegionsShown(shown)
     if (shown && selectedIndex !== null) {
       const groupId = groupIdOfCountry(selectedIndex)
@@ -167,12 +182,53 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     if (mapRef.current !== null) setPopulationShown(mapRef.current, shown)
   }
 
-  // Goes through changeShowRegions so an open region panel closes too.
+  // Turns off every coloured fill but the one being turned on. Regions goes
+  // through changeShowRegions so an open region panel closes too.
+  function turnOffOtherFills(kept: 'regions' | 'ihdi' | 'population' | 'area') {
+    if (kept !== 'regions' && isShowingRegions) changeShowRegions(false)
+    if (kept !== 'ihdi' && isShowingIhdi) changeShowIhdi(false)
+    if (kept !== 'population' && isShowingPopulationHeatmap) changeShowPopulationHeatmap(false)
+    if (kept !== 'area' && isShowingAreaHeatmap) changeShowAreaHeatmap(false)
+  }
+
   function changeShowIhdi(shown: boolean) {
-    if (shown && isShowingRegions) changeShowRegions(false)
+    if (shown) turnOffOtherFills('ihdi')
     setIsShowingIhdi(shown)
     if (mapRef.current !== null) setIhdiShown(mapRef.current, shown)
   }
+
+  function changeShowPopulationHeatmap(shown: boolean) {
+    if (shown) turnOffOtherFills('population')
+    setIsShowingPopulationHeatmap(shown)
+    if (mapRef.current !== null) setPopulationHeatmapShown(mapRef.current, shown)
+  }
+
+  function changeRoundHeatmaps(rounded: boolean) {
+    setIsRoundingHeatmaps(rounded)
+    if (mapRef.current !== null) setHeatmapsRounded(mapRef.current, rounded)
+  }
+
+  function changeShowAreaHeatmap(shown: boolean) {
+    if (shown) turnOffOtherFills('area')
+    setIsShowingAreaHeatmap(shown)
+    if (mapRef.current !== null) setAreaHeatmapShown(mapRef.current, shown)
+  }
+
+  // The imagery and ocean are dimmed while any data layer is on, so the layer
+  // stands out. Only a change is applied, so nothing is set on the map before
+  // a switch is flipped, when its style may still be loading.
+  const isAnyDataLayerShown =
+    isShowingRegions ||
+    isShowingPopulation ||
+    isShowingIhdi ||
+    isShowingPopulationHeatmap ||
+    isShowingAreaHeatmap
+  useEffect(() => {
+    const map = mapRef.current
+    if (map === null || isAnyDataLayerShown === isImageryDimmedRef.current) return
+    setImageryDimmed(map, isAnyDataLayerShown)
+    isImageryDimmedRef.current = isAnyDataLayerShown
+  }, [isAnyDataLayerShown])
 
   // Clicking a country's name in a region's panel turns Regions off and
   // selects that country, keeping the panel's history entry.
@@ -221,6 +277,9 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     // starts off).
     const map = createCountryMap(container, ALL_GROUP_IDS, false)
     mapRef.current = map
+    // The map starts rounded, and can only be recoloured once its style has
+    // loaded. Read once, like the setting itself.
+    if (!isRoundingHeatmaps) map.once('load', () => setHeatmapsRounded(map, false))
 
     // Bottom padding moves the map's centre up by half its height. Set again
     // when the screen is resized (e.g. a phone turned sideways, or its
@@ -367,6 +426,12 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         onShowPopulationChange={changeShowPopulation}
         isShowingIhdi={isShowingIhdi}
         onShowIhdiChange={changeShowIhdi}
+        isShowingPopulationHeatmap={isShowingPopulationHeatmap}
+        onShowPopulationHeatmapChange={changeShowPopulationHeatmap}
+        isShowingAreaHeatmap={isShowingAreaHeatmap}
+        onShowAreaHeatmapChange={changeShowAreaHeatmap}
+        isRoundingHeatmaps={isRoundingHeatmaps}
+        onRoundHeatmapsChange={changeRoundHeatmaps}
       />
       <CountrySearch
         places={SEARCH_PLACES}

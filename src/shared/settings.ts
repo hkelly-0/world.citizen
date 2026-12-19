@@ -83,3 +83,26 @@ export function saveCurrency(code: string): void {
     // If storage is unavailable, the choice lasts only until the page closes.
   }
 }
+
+// Whether the globe shows extra data layers, chosen in Settings'
+// Advanced section. Read straight from storage by GlobeSettings, which opens
+// its switches in a popup when it's on.
+const EXTRA_GLOBE_DATA_LAYERS_STORAGE_KEY = 'geography-app/extra-globe-data-layers'
+
+// Off until the user turns it on.
+export function loadExtraGlobeDataLayers(): boolean {
+  try {
+    return localStorage.getItem(EXTRA_GLOBE_DATA_LAYERS_STORAGE_KEY) === 'true'
+  } catch {
+    // Storage can be blocked (e.g. some private browsing modes).
+    return false
+  }
+}
+
+export function saveExtraGlobeDataLayers(isEnabled: boolean): void {
+  try {
+    localStorage.setItem(EXTRA_GLOBE_DATA_LAYERS_STORAGE_KEY, String(isEnabled))
+  } catch {
+    // If storage is unavailable, the choice lasts only until the page closes.
+  }
+}
