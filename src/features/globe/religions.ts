@@ -40,10 +40,10 @@ const RELIGION_COLOURS: Record<ReligionGroup, string> = {
 // leaves the country flat in its largest group's colour.
 const SECOND_RELIGION_MIN_SHARE = 10
 
-// One repeat of the stripes (a stripe of each colour) is about 20 CSS pixels
+// One repeat of the stripes (a stripe of each colour) is about 24 CSS pixels
 // wide, measured across the stripes. The stripes run at 45°, so a square tile
 // of this side repeats them every side / √2 pixels.
-const STRIPE_TILE_SIDE = 28
+const STRIPE_TILE_SIDE = 34
 // The tile is drawn at twice its CSS size, so it stays sharp on phones.
 export const STRIPE_PIXEL_RATIO = 2
 
