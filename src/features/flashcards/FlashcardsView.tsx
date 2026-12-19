@@ -115,7 +115,7 @@ export function FlashcardsView({
   onBack,
 }: FlashcardsViewProps) {
   const canDiscoverCountries = mode === 'classic'
-  // Fixed while the screen is open, so a session past midnight stays consistent.
+  // Fixed while the screen is open, so a session past DAY_START_HOUR stays consistent.
   const [today] = useState(todayString)
   const [progress, setProgress] = useState<DeckProgress>(loadProgress)
 
