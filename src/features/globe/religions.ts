@@ -24,7 +24,7 @@ const RELIGIONS: Record<string, ReligionShares | null> = religionsJson
 // saturation and lightness (countryGroupColours.json). The unaffiliated are
 // grey, as they follow no religion.
 const RELIGION_COLOURS: Record<ReligionGroup, string> = {
-  christians: 'hsl(215, 95%, 55%)',
+  christians: 'hsl(225, 95%, 60%)',
   muslims: 'hsl(135, 85%, 45%)',
   hindus: 'hsl(28, 95%, 55%)',
   buddhists: 'hsl(52, 95%, 55%)',
