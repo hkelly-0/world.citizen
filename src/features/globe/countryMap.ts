@@ -461,7 +461,7 @@ export function setAreaHeatmapShown(map: MapLibreMap, shown: boolean) {
   setDataFillShown(map, AREA_HEATMAP, shown)
 }
 
-// Shows or hides the fills coloured by each country's largest religion.
+// Shows or hides the fills striped by each country's larger religious groups.
 export function setReligionsShown(map: MapLibreMap, shown: boolean) {
   setDataFillShown(map, RELIGION_FILL, shown)
 }

@@ -1,7 +1,7 @@
 // Builds src/data/religions.json: the share of each country's people in
 // Pew Research Center's seven religious groups in 2020, keyed by ISO alpha-3
-// code. The globe's Religions fill colours each country by its largest group
-// (src/features/globe/religions.ts).
+// code. The globe's Religions fill stripes each country by its larger groups,
+// with widths following their shares (src/features/globe/religions.ts).
 // Run once from the project root; the generated file is bundled with the app.
 //
 // Pew only covers countries with at least 100,000 people in 2010 or 2020, so
