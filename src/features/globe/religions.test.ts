@@ -39,20 +39,22 @@ describe('religionStripes', () => {
     expect(stripes[1].width).toBeCloseTo(43.4 / (56.1 + 43.4))
   })
 
-  it('stripes every group with at least a tenth of the people, largest first', () => {
+  it('stripes every group with at least 5% of the people, largest first', () => {
     const stripes = religionStripes('SGP')!
     expect(stripes.map((stripe) => stripe.group)).toEqual([
       'buddhists',
       'unaffiliated',
       'christians',
       'muslims',
+      'otherReligions',
+      'hindus',
     ])
-    expect(stripes[3].width).toBeCloseTo(16.1 / (30.8 + 19.9 + 18.8 + 16.1))
+    expect(stripes[5].width).toBeCloseTo(5.3 / (30.8 + 19.9 + 18.8 + 16.1 + 9.1 + 5.3))
   })
 
-  it('stripes a group with exactly a tenth of the people', () => {
-    // Bulgaria's unaffiliated are 10%.
-    expect(religionStripes('BGR')!.map((stripe) => stripe.group)).toContain('unaffiliated')
+  it('stripes a group with exactly 5% of the people', () => {
+    // Equatorial Guinea's unaffiliated are 5%.
+    expect(religionStripes('GNQ')!.map((stripe) => stripe.group)).toContain('unaffiliated')
   })
 
   it('is flat when every other group is small', () => {
@@ -104,11 +106,12 @@ describe('religionPatternImage', () => {
   })
 
   it('gives each of several stripes its colour', () => {
-    // Singapore: Buddhists, the unaffiliated, Christians, and Muslims.
+    // Singapore: Buddhists, the unaffiliated, Christians, Muslims, other
+    // religions, and Hindus.
     const image = religionPatternImage('SGP')!
     const colours = new Set<string>()
     for (let x = 0; x < image.width; x++) colours.add(pixelAt(image, x, 0).join())
-    expect(colours.size).toBe(4)
+    expect(colours.size).toBe(6)
   })
 
   it('lines up with the next tile, so the stripes run on across tiles', () => {

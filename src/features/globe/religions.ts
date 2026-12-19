@@ -55,7 +55,7 @@ export const RELIGION_LEGEND: { name: string; colour: string }[] = (
 // Groups with at least this share (in percent of the population) get a stripe.
 // The largest group always gets one, so a country with no other group this
 // large is flat in its colour.
-export const STRIPED_RELIGION_MIN_SHARE = 10
+export const STRIPED_RELIGION_MIN_SHARE = 5
 
 // One repeat of the stripes (a stripe of each colour, however many there are)
 // is about 24 CSS pixels wide, measured across the stripes. The stripes run
