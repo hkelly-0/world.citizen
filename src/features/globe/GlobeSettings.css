@@ -123,7 +123,7 @@
   gap: 4px;
   margin: 0;
   /* Indented, so the list reads as part of the Religions switch above it. */
-  padding: 0 0 0 16px;
+  padding: 0 0 0 32px;
   list-style: none;
   /* The same size as the note on the stripes under it. */
   font-size: 0.85rem;
