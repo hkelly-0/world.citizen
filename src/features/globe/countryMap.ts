@@ -35,7 +35,15 @@ import {
   POPULATION_HEATMAP,
 } from './heatmaps'
 import { mainLandmassCentre, mainLandmassWidthKm } from './mainLandmass'
-import { largestReligion, RELIGION_FILL, religionLayer } from './religions'
+import {
+  countryOfReligionPattern,
+  RELIGION_FILL,
+  religionLayer,
+  religionPatternId,
+  religionPatternImage,
+  religionStripes,
+  STRIPE_PIXEL_RATIO,
+} from './religions'
 import { regionBounds, regionCentre, regionWidthKm } from './regionBounds'
 import {
   chooseTappedIndex,
@@ -167,15 +175,18 @@ function countryFillsOpacity(
 // a tapped feature can be turned back into its CountryShape. The 197 countries
 // carry their group's id and colour as "groupId" and "groupColour", and their
 // real or else estimated IHDI as "ihdi" (null if they have neither), and their
-// "population" and "areaKm2", and those Pew covers their largest religious
-// group as "religion"; other map areas have none of these. Shapes with a disputed border carry
+// "population" and "areaKm2", and those Pew covers the name of their
+// religion stripes image as "religionPattern"; other map areas have none of these. Shapes with a disputed border carry
 // "bordersDrawnSeparately", as BORDER_LINE_FEATURES draws their outlines; so
 // does Antarctica, whose polygon has added edges along the pole.
 const COUNTRY_FEATURES: FeatureCollection = {
   type: 'FeatureCollection',
   features: COUNTRY_SHAPES.map((shape, index) => {
     const facts = shape.isoAlpha3 === null ? undefined : countryFacts[shape.isoAlpha3]
-    const religion = shape.isoAlpha3 === null ? null : largestReligion(shape.isoAlpha3)
+    const religionPattern =
+      shape.isoAlpha3 === null || religionStripes(shape.isoAlpha3) === null
+        ? null
+        : religionPatternId(shape.isoAlpha3)
     const geometry = prepareGeometryForFlatMap(shape.geometry)
     const bordersDrawnSeparately =
       SHAPES_WITH_DISPUTED_BORDERS.has(shape.name) || hasPoleEdges(geometry)
@@ -193,7 +204,7 @@ const COUNTRY_FEATURES: FeatureCollection = {
               population: facts.population,
               areaKm2: facts.areaKm2,
             }),
-        ...(religion === null ? {} : { religion }),
+        ...(religionPattern === null ? {} : { religionPattern }),
         ...(bordersDrawnSeparately ? { bordersDrawnSeparately: true } : {}),
       },
     }
@@ -777,6 +788,19 @@ export function createCountryMap(
   map.on('move', updateZoomLimits)
 
   panOnTrackpadSwipe(map)
+
+  // The Religions fill's stripes are drawn the first time MapLibre needs a
+  // country's image, so maps that never show the fill never draw them. This
+  // uses a resolver, not the "styleimagemissing" event: an image added from
+  // that event is too late for the tile that asked for it, which is then drawn
+  // without it, so countries in the first tiles loaded (zoomed out) were left
+  // blank until zooming in loaded new tiles.
+  map.setMissingStyleImageResolver((imageId) => {
+    const isoAlpha3 = countryOfReligionPattern(imageId)
+    if (isoAlpha3 === null) return
+    const image = religionPatternImage(isoAlpha3)
+    if (image !== null) map.addImage(imageId, image, { pixelRatio: STRIPE_PIXEL_RATIO })
+  })
 
   // MapLibre only logs errors itself when nothing listens for them, so this
   // has to log the others. Population tiles fail wherever there is nothing to
