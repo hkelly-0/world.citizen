@@ -91,6 +91,12 @@ export function randomUnseenCountryInGroup(
 // chance of a new country is NEW_COUNTRY_WEIGHT ÷ (NEW_COUNTRY_WEIGHT + the
 // Passport countries' weights): lower the more Passport countries there are
 // and the less familiar they are.
+// Considered but not adopted: raising each Passport country's weight to
+// UNFAMILIARITY_POWER (as `chooseRandomCountry` does) with a NEW_COUNTRY_WEIGHT
+// around 0.5. Well-known countries would then weigh almost nothing, so a big,
+// well-known Passport would no longer hold new countries back: replaying one
+// player's review log gave about half of cards new at 130+ countries (against
+// about 30% now), but fewer for small Passports.
 export const NEW_COUNTRY_WEIGHT = 5
 
 // Whether Learn + Practice's next card should be a new country rather than one from the
