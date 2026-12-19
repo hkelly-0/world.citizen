@@ -90,8 +90,13 @@
   transform: translateX(20px);
 }
 
-/* The switches in the popup, which has its own background. */
+/* The switches in the popup, which has its own background. On short screens
+   (e.g. a phone with the Religions legend showing) they scroll, so the popup
+   stays within the screen and its Close button stays inside it: min-height 0
+   lets this flex child shrink below its content's height. */
 .globe-settings__popup-switches {
+  min-height: 0;
+  overflow-y: auto;
   color: #f2f4f8;
 }
 
