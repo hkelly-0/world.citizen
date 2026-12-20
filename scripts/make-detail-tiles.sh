@@ -1,6 +1,6 @@
 #!/bin/sh
 # Cuts the sharper satellite imagery into map tiles under
-# public/tiles/satellite-detail/, at one zoom level past
+# public/tiles/satellite-detail/, at the two zoom levels past
 # public/tiles/satellite/ (scripts/make-background-tiles.sh). The globe draws
 # them over those tiles. Only tiles with land, and not far north or south, are
 # kept (scripts/remove-ocean-detail-tiles.mjs); the open ocean has nothing more
@@ -23,10 +23,10 @@ if [ -z "$SOURCES" ]; then
   exit 1
 fi
 
-# One zoom level past the background tiles' last. The same as
-# SATELLITE_DETAIL_ZOOM in countryMap.ts and DETAIL_ZOOM in
-# remove-ocean-detail-tiles.mjs.
-DETAIL_ZOOM=7
+# The two zoom levels past the background tiles' last. The same as
+# SATELLITE_DETAIL_ZOOM and SATELLITE_CLOSE_DETAIL_ZOOM in countryMap.ts, and
+# MAX_LATITUDE_BY_ZOOM's keys in remove-ocean-detail-tiles.mjs.
+DETAIL_ZOOMS="7 8"
 WEBP_QUALITY=80
 OUTPUT=public/tiles/satellite-detail
 
@@ -52,8 +52,12 @@ rm -rf "$OUTPUT"
 mkdir -p "$OUTPUT"
 # --xyz: tile numbering MapLibre expects. -p mercator: reproject to the map's projection.
 # -w none: don't generate example web pages.
-gdal2tiles --xyz -p mercator -z "$DETAIL_ZOOM" -w none -r average \
-  --tiledriver=WEBP --webp-quality="$WEBP_QUALITY" --processes=8 \
-  "$SOURCES/blue-marble-500m.vrt" "$OUTPUT"
+# Each zoom level is cut on its own straight from the source, as cutting both
+# at once makes the outer one by shrinking the closer one's WebP tiles.
+for ZOOM in $DETAIL_ZOOMS; do
+  gdal2tiles --xyz -p mercator -z "$ZOOM" -w none -r average \
+    --tiledriver=WEBP --webp-quality="$WEBP_QUALITY" --processes=8 \
+    "$SOURCES/blue-marble-500m.vrt" "$OUTPUT"
+done
 
 node scripts/remove-ocean-detail-tiles.mjs

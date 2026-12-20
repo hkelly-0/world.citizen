@@ -112,12 +112,19 @@ const SATELLITE_TILES = '/tiles/satellite/{z}/{x}/{y}.webp'
 const SATELLITE_MAX_DETAIL_ZOOM = 6
 
 // Sharper Blue Marble imagery (the 500 m panels), drawn over the tiles above,
-// cut by scripts/make-detail-tiles.sh at this one zoom level. Only tiles with
-// land are written, so open ocean keeps the tiles above (enlarged), and those
-// requests fail by design. Tiles far north and south aren't written either, as
-// the closest zoom there (zoomLimits.ts) never loads this zoom level.
+// cut by scripts/make-detail-tiles.sh at these two zoom levels. Only tiles
+// with land are written, so open ocean keeps the tiles above (enlarged), and
+// those requests fail by design. Tiles far north and south aren't written
+// either, as the closest zoom there (zoomLimits.ts) never loads that zoom
+// level; the closer zoom level stops nearer the equator.
+//
+// Each zoom level is its own source, the closer one drawn over the other, so
+// where a closer tile is missing the other zoom level's tile shows, enlarged.
+// One source with both zoom levels would show nothing there unless MapLibre
+// happened to have loaded the tile one level out first.
 const SATELLITE_DETAIL_TILES = '/tiles/satellite-detail/{z}/{x}/{y}.webp'
 const SATELLITE_DETAIL_ZOOM = 7
+const SATELLITE_CLOSE_DETAIL_ZOOM = 8
 
 // Population drawn as points of light (the globe screen's Population
 // setting), cut into tiles by scripts/make-population-lights.py. Oceans and
@@ -341,6 +348,13 @@ const MAP_STYLE: StyleSpecification = {
       minzoom: SATELLITE_DETAIL_ZOOM,
       maxzoom: SATELLITE_DETAIL_ZOOM,
     },
+    'satellite-close-detail': {
+      type: 'raster',
+      tiles: [SATELLITE_DETAIL_TILES],
+      tileSize: 256,
+      minzoom: SATELLITE_CLOSE_DETAIL_ZOOM,
+      maxzoom: SATELLITE_CLOSE_DETAIL_ZOOM,
+    },
     population: {
       type: 'raster',
       tiles: [POPULATION_TILES],
@@ -352,6 +366,7 @@ const MAP_STYLE: StyleSpecification = {
     { id: 'ocean', type: 'background', paint: { 'background-color': OCEAN_COLOR } },
     { id: 'satellite-imagery', type: 'raster', source: 'satellite' },
     { id: 'satellite-detail-imagery', type: 'raster', source: 'satellite-detail' },
+    { id: 'satellite-close-detail-imagery', type: 'raster', source: 'satellite-close-detail' },
     // Only one is shown at a time (turnOffOtherFills in GlobeView.tsx).
     heatmapLayer(AREA_HEATMAP),
     heatmapLayer(POPULATION_HEATMAP),
@@ -446,7 +461,7 @@ function styleWithGroups(tintedGroupIds: string[], isTintShown: boolean): StyleS
   return {
     ...MAP_STYLE,
     layers: MAP_STYLE.layers.flatMap((layer) =>
-      layer.id === 'satellite-detail-imagery' ? [layer, groupsLayer] : [layer],
+      layer.id === 'satellite-close-detail-imagery' ? [layer, groupsLayer] : [layer],
     ),
   }
 }
@@ -510,7 +525,11 @@ function setDataFillShown(
 // Dims the satellite imagery and darkens the ocean, or undoes both. The globe
 // screen dims them while any of its data layers is on, the lights included.
 export function setImageryDimmed(map: MapLibreMap, dimmed: boolean) {
-  for (const layerId of ['satellite-imagery', 'satellite-detail-imagery']) {
+  for (const layerId of [
+    'satellite-imagery',
+    'satellite-detail-imagery',
+    'satellite-close-detail-imagery',
+  ]) {
     map.setPaintProperty(
       layerId,
       'raster-brightness-max',
@@ -826,10 +845,13 @@ export function createCountryMap(
   // has to log the others. Population tiles fail wherever there is nothing to
   // draw (no file is written for those), which is expected and draws nothing.
   // Detail satellite tiles fail over open ocean the same way, where the less
-  // detailed imagery shows instead.
+  // detailed imagery shows instead, and far north and south.
+  const sourcesWithMissingTiles = ['population', 'satellite-detail', 'satellite-close-detail']
   map.on('error', (event) => {
     const { sourceId } = event as { sourceId?: string }
-    if (sourceId !== 'population' && sourceId !== 'satellite-detail') console.error(event.error)
+    if (sourceId === undefined || !sourcesWithMissingTiles.includes(sourceId)) {
+      console.error(event.error)
+    }
   })
 
   if (CAN_HOVER) {
