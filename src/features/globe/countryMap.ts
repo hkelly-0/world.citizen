@@ -61,6 +61,7 @@ import {
   VERY_SMALL_AREA_KM2,
   type ScreenPoint,
 } from './tapBuffer'
+import { PolarCapsLayer } from './polarCapsLayer'
 import { panOnTrackpadSwipe } from './trackpadSwipe'
 import { zoomLimitsFor } from './zoomLimits'
 
@@ -504,6 +505,9 @@ function setDataFillShown(
 // Dims the satellite imagery and darkens the ocean, or undoes both. The globe
 // screen dims them while any of its data layers is on, the lights included.
 export function setImageryDimmed(map: MapLibreMap, dimmed: boolean) {
+  polarCapsLayers
+    .get(map)
+    ?.setBrightness(dimmed ? DIMMED_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS)
   for (const layerId of [
     'satellite-imagery',
     'satellite-detail-imagery',
@@ -762,6 +766,10 @@ export function flyToCountry(
 // the highlight) or lets it come back. See stopHoverHighlight.
 const hoverStoppers = new WeakMap<MapLibreMap, (stopped: boolean) => void>()
 
+// Each map's polar imagery layer (polarCapsLayer.ts), kept so setImageryDimmed
+// can dim it with the rest of the imagery.
+const polarCapsLayers = new WeakMap<MapLibreMap, PolarCapsLayer>()
+
 // Removes the hover highlight from the map and stops it appearing again.
 export function stopHoverHighlight(map: MapLibreMap) {
   hoverStoppers.get(map)?.(true)
@@ -806,6 +814,19 @@ export function createCountryMap(
   map.on('move', updateZoomLimits)
 
   panOnTrackpadSwipe(map)
+
+  // The imagery beyond the tiles' reach near the poles. A custom layer can't
+  // be part of the style, so it is added once the style has loaded, just above
+  // the satellite imagery. MapLibre drops it if the style is ever rebuilt (as
+  // it is after a lost WebGL context), so it is added again whenever the
+  // style loads; it keeps its brightness across that.
+  const polarCaps = new PolarCapsLayer()
+  polarCapsLayers.set(map, polarCaps)
+  map.on('style.load', () => {
+    const layerIds = map.getLayersOrder()
+    const layerAbove = layerIds[layerIds.indexOf('satellite-close-detail-imagery') + 1]
+    map.addLayer(polarCaps, layerAbove)
+  })
 
   // The Religions fill's stripes are drawn the first time MapLibre needs a
   // country's image, so maps that never show the fill never draw them. This
