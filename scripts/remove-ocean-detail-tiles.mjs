@@ -44,8 +44,8 @@ function tileY(latitude, tilesPerSide) {
   const radians = (latitude * Math.PI) / 180
   const mercatorY = Math.log(Math.tan(Math.PI / 4 + radians / 2))
   const y = Math.floor(((1 - mercatorY / Math.PI) / 2) * tilesPerSide)
-  // Points beyond the Mercator limit (Antarctica's far south) go to the edge rows.
-  if (Number.isNaN(y)) return latitude > 0 ? 0 : tilesPerSide - 1
+  // Points beyond the Mercator limit (Antarctica's far south) come out past the
+  // edge rows, or infinite at the pole itself, so the clamp puts them on the edge rows.
   return Math.min(Math.max(y, 0), tilesPerSide - 1)
 }
 
