@@ -93,7 +93,7 @@ Generated files are committed; each script lists its download links.
 - Population lights: GHS-POP R2023A (CC BY 4.0), from `python3 -I scripts/make-population-lights.py <source-folder>` (needs GDAL, numpy, Pillow). Chosen over NASA night lights because it maps people, not electric light. For looks only. Empty tiles aren't written, so those requests fail by design.
 - Named ranges (`src/shared/statRanges.ts`): range questions tell options apart by `name`, so names must stay unique within a list (a test checks).
 - Main landmass (`mainLandmass.ts`) is the one copy of the rule. Exceptions in `src/data/mainLandmassOverrides.json`; after editing one, rerun the country pictures and nearest countries scripts.
-- Country pictures: `node scripts/make-country-images.mjs [codes...]`.
+- Country pictures: `node scripts/make-country-images.mjs [codes...]`. They use the detail satellite tiles where they exist (`MAX_DETAIL_TILE_ZOOM`), so rerun after changing either tile set.
 - Flags: `node scripts/make-flags.mjs [codes...]` (hampusborgos/country-flags, public domain, pinned by `SOURCE_COMMIT`), chosen because flags keep their real proportions.
   - Flag similarity: `node scripts/make-flag-similarity.mjs` (comparison in `flagSimilarity.ts`); rerun after changing the flags or the comparison. Matching designs regardless of colour was tried and dropped, as every vertical tricolour tied.
 - Nearest countries: `node scripts/make-country-neighbours.mjs`, measured between main landmasses.
