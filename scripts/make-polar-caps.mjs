@@ -33,11 +33,48 @@ const SOURCE_HEIGHT = 10800
 const PICTURE_WIDTH = 2048
 const PICTURE_HEIGHT = 256
 const WEBP_QUALITY = 80
+// Near the North Pole, the source's columns just west of 180° get brighter
+// towards its right edge, up to about 150 source columns (about 15 picture
+// columns) from it, and its first few columns are a little bright too. On the
+// globe that shows as a faint white line from the pole along 180°. So these
+// picture columns either side of 180° are repainted as a blend between the
+// good columns next to them. The south's edges are already flat, so the blend
+// barely changes them.
+const SEAM_COLUMNS_WEST = 16
+const SEAM_COLUMNS_EAST = 1
 
 const sources = process.argv[2]
 if (sources === undefined) {
   console.error('Usage: node scripts/make-polar-caps.mjs <source-folder>')
   process.exit(1)
+}
+
+// Repaints the picture's SEAM_COLUMNS_WEST last and SEAM_COLUMNS_EAST first
+// columns (see SEAM_COLUMNS_WEST), row by row, as an even blend from the
+// last good column west of 180° to the first good column east of it.
+function mendSeam(context) {
+  const picture = context.getImageData(0, 0, PICTURE_WIDTH, PICTURE_HEIGHT)
+  const pixels = picture.data
+  const lastGoodWest = PICTURE_WIDTH - 1 - SEAM_COLUMNS_WEST
+  const firstGoodEast = SEAM_COLUMNS_EAST
+  const seamColumns = SEAM_COLUMNS_WEST + SEAM_COLUMNS_EAST
+  for (let row = 0; row < PICTURE_HEIGHT; row++) {
+    const westStart = (row * PICTURE_WIDTH + lastGoodWest) * 4
+    const eastStart = (row * PICTURE_WIDTH + firstGoodEast) * 4
+    for (let step = 1; step <= seamColumns; step++) {
+      // Counted east from the last good column, wrapping round at 180°.
+      const column = (lastGoodWest + step) % PICTURE_WIDTH
+      const eastShare = step / (seamColumns + 1)
+      const start = (row * PICTURE_WIDTH + column) * 4
+      // Red, green, and blue; the picture has no transparency.
+      for (let channel = 0; channel < 3; channel++) {
+        pixels[start + channel] = Math.round(
+          pixels[westStart + channel] * (1 - eastShare) + pixels[eastStart + channel] * eastShare,
+        )
+      }
+    }
+  }
+  context.putImageData(picture, 0, 0)
 }
 
 const image = await loadImage(join(sources, 'blue-marble.jpg'))
@@ -70,6 +107,7 @@ for (const strip of strips) {
     PICTURE_WIDTH,
     PICTURE_HEIGHT,
   )
+  mendSeam(context)
   const path = join(OUTPUT, `${strip.name}.webp`)
   writeFileSync(path, await canvas.encode('webp', WEBP_QUALITY))
   console.log(`Wrote ${path}`)
