@@ -45,8 +45,12 @@ describe_panel world.topo.bathy.200406.3x21600x21600.B2.jpg -90 0 0 -90
 describe_panel world.topo.bathy.200406.3x21600x21600.C2.jpg 0 0 90 -90
 describe_panel world.topo.bathy.200406.3x21600x21600.D2.jpg 90 0 180 -90
 
-# Joins the eight panels into one world image.
-gdalbuildvrt -q "$SOURCES/blue-marble-500m.vrt" "$SOURCES"/*.jpg.vrt
+# Joins the eight panels into one world image. They are named one by one, as a
+# wildcard would also pick up other panels left in the folder (another month's).
+PANEL="$SOURCES/world.topo.bathy.200406.3x21600x21600"
+gdalbuildvrt -q "$SOURCES/blue-marble-500m.vrt" \
+  "$PANEL.A1.jpg.vrt" "$PANEL.B1.jpg.vrt" "$PANEL.C1.jpg.vrt" "$PANEL.D1.jpg.vrt" \
+  "$PANEL.A2.jpg.vrt" "$PANEL.B2.jpg.vrt" "$PANEL.C2.jpg.vrt" "$PANEL.D2.jpg.vrt"
 
 rm -rf "$OUTPUT"
 mkdir -p "$OUTPUT"
