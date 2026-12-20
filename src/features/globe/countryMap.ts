@@ -107,8 +107,16 @@ const DASHED_BORDER_LINES_FILTER: ExpressionSpecification = ['==', ['get', 'disp
 const SATELLITE_TILES = '/tiles/satellite/{z}/{x}/{y}.webp'
 
 // The 21600px source image has no extra detail past this zoom level, so
-// MapLibre enlarges these tiles instead when zooming further in.
+// MapLibre enlarges these tiles instead when zooming further in. Over land,
+// the detail tiles below take over from the next zoom level.
 const SATELLITE_MAX_DETAIL_ZOOM = 6
+
+// Sharper Blue Marble imagery (the 500 m panels), drawn over the tiles above,
+// cut by scripts/make-detail-tiles.sh at this one zoom level. Only tiles with
+// land are written, so open ocean keeps the tiles above (enlarged), and those
+// requests fail by design.
+const SATELLITE_DETAIL_TILES = '/tiles/satellite-detail/{z}/{x}/{y}.webp'
+const SATELLITE_DETAIL_ZOOM = 7
 
 // Population drawn as points of light (the globe screen's Population
 // setting), cut into tiles by scripts/make-population-lights.py. Oceans and
@@ -324,6 +332,14 @@ const MAP_STYLE: StyleSpecification = {
       tileSize: 256,
       maxzoom: SATELLITE_MAX_DETAIL_ZOOM,
     },
+    // With minzoom, nothing is requested until zoomed in this far.
+    'satellite-detail': {
+      type: 'raster',
+      tiles: [SATELLITE_DETAIL_TILES],
+      tileSize: 256,
+      minzoom: SATELLITE_DETAIL_ZOOM,
+      maxzoom: SATELLITE_DETAIL_ZOOM,
+    },
     population: {
       type: 'raster',
       tiles: [POPULATION_TILES],
@@ -334,6 +350,7 @@ const MAP_STYLE: StyleSpecification = {
   layers: [
     { id: 'ocean', type: 'background', paint: { 'background-color': OCEAN_COLOR } },
     { id: 'satellite-imagery', type: 'raster', source: 'satellite' },
+    { id: 'satellite-detail-imagery', type: 'raster', source: 'satellite-detail' },
     // Only one is shown at a time (turnOffOtherFills in GlobeView.tsx).
     heatmapLayer(AREA_HEATMAP),
     heatmapLayer(POPULATION_HEATMAP),
@@ -428,7 +445,7 @@ function styleWithGroups(tintedGroupIds: string[], isTintShown: boolean): StyleS
   return {
     ...MAP_STYLE,
     layers: MAP_STYLE.layers.flatMap((layer) =>
-      layer.id === 'satellite-imagery' ? [layer, groupsLayer] : [layer],
+      layer.id === 'satellite-detail-imagery' ? [layer, groupsLayer] : [layer],
     ),
   }
 }
@@ -492,11 +509,13 @@ function setDataFillShown(
 // Dims the satellite imagery and darkens the ocean, or undoes both. The globe
 // screen dims them while any of its data layers is on, the lights included.
 export function setImageryDimmed(map: MapLibreMap, dimmed: boolean) {
-  map.setPaintProperty(
-    'satellite-imagery',
-    'raster-brightness-max',
-    dimmed ? DIMMED_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS,
-  )
+  for (const layerId of ['satellite-imagery', 'satellite-detail-imagery']) {
+    map.setPaintProperty(
+      layerId,
+      'raster-brightness-max',
+      dimmed ? DIMMED_SATELLITE_BRIGHTNESS : FULL_SATELLITE_BRIGHTNESS,
+    )
+  }
   map.setPaintProperty('ocean', 'background-color', dimmed ? DIMMED_OCEAN_COLOR : OCEAN_COLOR)
 }
 
@@ -805,9 +824,11 @@ export function createCountryMap(
   // MapLibre only logs errors itself when nothing listens for them, so this
   // has to log the others. Population tiles fail wherever there is nothing to
   // draw (no file is written for those), which is expected and draws nothing.
+  // Detail satellite tiles fail over open ocean the same way, where the less
+  // detailed imagery shows instead.
   map.on('error', (event) => {
     const { sourceId } = event as { sourceId?: string }
-    if (sourceId !== 'population') console.error(event.error)
+    if (sourceId !== 'population' && sourceId !== 'satellite-detail') console.error(event.error)
   })
 
   if (CAN_HOVER) {
