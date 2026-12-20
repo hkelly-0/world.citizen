@@ -2,9 +2,9 @@
 # Cuts the sharper satellite imagery into map tiles under
 # public/tiles/satellite-detail/, at one zoom level past
 # public/tiles/satellite/ (scripts/make-background-tiles.sh). The globe draws
-# them over those tiles. Only tiles with land are kept
-# (scripts/remove-ocean-detail-tiles.mjs); the open ocean has nothing more to
-# show. Run once from the project root; the generated tiles are bundled with
+# them over those tiles. Only tiles with land, and not far north or south, are
+# kept (scripts/remove-ocean-detail-tiles.mjs); the open ocean has nothing more
+# to show, and the globe never zooms in far enough near the poles. Run once from the project root; the generated tiles are bundled with
 # the app.
 #
 # Needs GDAL (brew install gdal), Node, and the public-domain source panels of
