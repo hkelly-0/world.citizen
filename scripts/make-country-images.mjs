@@ -42,7 +42,7 @@ const WEBP_QUALITY = 80
 
 // The regular satellite tiles go up to zoom level 6, where each tile pixel
 // covers about 2.4 km at the equator. The detail tiles add zoom levels up to
-// MAX_DETAIL_TILE_ZOOM (SATELLITE_CLOSE_DETAIL_ZOOM in countryMap.ts), but only
+// MAX_DETAIL_TILE_ZOOM (SATELLITE_CLOSE_DETAIL_ZOOM in mapTiles.ts), but only
 // over land and not near the poles, so the most detailed zoom differs by place.
 const MAX_TILE_ZOOM = 6
 const MAX_DETAIL_TILE_ZOOM = 8

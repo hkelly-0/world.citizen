@@ -30,7 +30,7 @@ SOURCE_FILE = "GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif"
 OUTPUT = "public/tiles/population"
 TILE_SIZE = 256
 MIN_ZOOM = 0
-# The same as POPULATION_MAX_DETAIL_ZOOM in countryMap.ts, and as far as the globe zooms
+# The same as POPULATION_MAX_DETAIL_ZOOM in mapTiles.ts, and as far as the globe zooms
 # in (MAX_ZOOM_AT_EQUATOR in zoomLimits.ts).
 MAX_ZOOM = 7
 

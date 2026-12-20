@@ -24,7 +24,7 @@ if [ -z "$SOURCES" ]; then
 fi
 
 # The two zoom levels past the background tiles' last. The same as
-# SATELLITE_DETAIL_ZOOM and SATELLITE_CLOSE_DETAIL_ZOOM in countryMap.ts, and
+# SATELLITE_DETAIL_ZOOM and SATELLITE_CLOSE_DETAIL_ZOOM in mapTiles.ts, and
 # MAX_LATITUDE_BY_ZOOM's keys in remove-ocean-detail-tiles.mjs.
 DETAIL_ZOOMS="7 8"
 WEBP_QUALITY=80
