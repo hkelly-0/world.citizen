@@ -114,8 +114,7 @@ const SATELLITE_MAX_DETAIL_ZOOM = 6
 // Sharper Blue Marble imagery (the 500 m panels), drawn over the tiles above,
 // cut by scripts/make-detail-tiles.sh at this one zoom level. Only tiles with
 // land are written, so open ocean keeps the tiles above (enlarged), and those
-// requests fail by design. Tiles far north and south aren't written either, as
-// the closest zoom there (zoomLimits.ts) never loads this zoom level.
+// requests fail by design.
 const SATELLITE_DETAIL_TILES = '/tiles/satellite-detail/{z}/{x}/{y}.webp'
 const SATELLITE_DETAIL_ZOOM = 7
 
