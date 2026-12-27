@@ -100,13 +100,13 @@ describe('focusZoomFor on wide screens', () => {
     for (const widthKm of [1, 300, 1000, 5000]) {
       expect(
         focusZoomFor(null, widthKm, true, 40) - focusZoomFor(null, widthKm, false, 40),
-      ).toBeCloseTo(0.2)
+      ).toBeCloseTo(0.5)
     }
   })
 
   it('uses the hand-picked zooms for Russia and Canada', () => {
-    expect(focusZoomOf('RUS', true)).toBe(1.45)
-    expect(focusZoomOf('CAN', true)).toBe(2.0)
+    expect(focusZoomOf('RUS', true)).toBe(1.75)
+    expect(focusZoomOf('CAN', true)).toBe(2.3)
   })
 
   it('zooms in further than on phones', () => {

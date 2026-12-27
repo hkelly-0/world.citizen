@@ -30,7 +30,7 @@ export const WIDE_SCREEN_MIN_PX = 768
 const PHONE_ZOOM_AT_1000_KM = 3.7944
 const ZOOM_OUT_PER_WIDTH_DOUBLING = 0.4549
 const ZOOM_OUT_PER_DOUBLING_SQUARED = 0.0156
-const WIDE_SCREEN_EXTRA_ZOOM = 0.2
+const WIDE_SCREEN_EXTRA_ZOOM = 0.5
 
 // Widths below this count as this, so the zoom stays finite. The narrowest
 // country, Vatican City, is about 1.4 km across.
@@ -40,8 +40,8 @@ const NARROWEST_WIDTH_KM = 1
 // These are the zooms the globe goes to, with no latitude adjustment. Without
 // a phone zoom, phones use the formula.
 const FOCUS_ZOOM_OVERRIDES: Record<string, { phone?: number; wideScreen: number }> = {
-  RUS: { phone: 1.0, wideScreen: 1.45 },
-  CAN: { wideScreen: 2.0 },
+  RUS: { phone: 1.0, wideScreen: 1.75 },
+  CAN: { wideScreen: 2.3 },
 }
 
 // latitude is the centre of the country's main landmass, in degrees.
