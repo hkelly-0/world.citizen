@@ -75,6 +75,10 @@ const CAN_HOVER = window.matchMedia('(hover: hover)').matches
 // 1.5 made the population lights look blocky on phones.
 const MAX_PIXEL_RATIO = 2
 
+// How far a trackpad pinch zooms. Twice MapLibre's default (1 / 100), which
+// zooms only about half as far as the fingers move.
+const TRACKPAD_ZOOM_RATE = 1 / 50
+
 // Only shown where the background imagery doesn't reach (beyond about 85°N/S).
 const OCEAN_COLOR = '#16324f'
 const HOVERED_COLOR = '#ffffff'
@@ -814,6 +818,7 @@ export function createCountryMap(
   map.on('move', updateZoomLimits)
 
   panOnTrackpadSwipe(map)
+  map.scrollZoom.setZoomRate(TRACKPAD_ZOOM_RATE)
 
   // The imagery beyond the tiles' reach near the poles. A custom layer can't
   // be part of the style, so it is added once the style has loaded, just above
