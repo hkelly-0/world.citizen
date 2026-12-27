@@ -48,7 +48,7 @@ function isPanelOpenInHistory(): boolean {
 // level set by the country's width and the screen width (focusZoom.ts). On wide
 // screens, where the panel only covers the bottom left, that space is
 // everything to the right of the panel (counted as half as wide as it is, see
-// globePadding), and the country sits halfway down the screen. The padding is in pixels.
+// selectionShiftPx), and the country sits halfway down the screen. The padding is in pixels.
 const FOCUS_PADDING = 24
 const FOCUS_TOP_PADDING = 72
 const FOCUS_DURATION_MS = 1200
@@ -62,19 +62,37 @@ const PHONE_GLOBE_RAISE = 0.05
 // the panel closes.
 const RECENTRE_DURATION_MS = 500
 
+// On wide screens the selection is moved right of the middle partly by sliding
+// the whole globe and partly by turning it. This is the share done by sliding:
+// 1 only slides the globe, and 0 only turns it.
+const SLIDE_SHARE = 0.5
+
 function isWideScreen(map: MapLibreMap): boolean {
   return map.getContainer().clientWidth >= WIDE_SCREEN_MIN_PX
 }
 
+// How far right of the middle of the screen the selection goes, in pixels: to
+// the middle of the space to the right of the panel on wide screens (0 on
+// phones, or with no panel open). The panel is counted as half as wide as it
+// is, by choice, so the selection isn't pushed as far to the right.
+function selectionShiftPx(map: MapLibreMap, panel: HTMLElement | null): number {
+  if (!isWideScreen(map) || panel === null) return 0
+  return (panel.offsetLeft + panel.offsetWidth / 2) / 2
+}
+
+// The part of selectionShiftPx done by turning the globe, in pixels.
+function selectionTurnPx(map: MapLibreMap, panel: HTMLElement | null): number {
+  return selectionShiftPx(map, panel) * (1 - SLIDE_SHARE)
+}
+
 // The map padding that puts the globe's centre where it belongs: a little
-// above the middle on phones, and in the middle of the space to the right of
-// the panel (if it is open) on wide screens. The panel is counted as half as
-// wide as it is, by choice, so the globe isn't pushed as far to the right.
-// Padding on one side moves the centre the other way by half its size.
+// above the middle on phones, and slid right by its share of selectionShiftPx
+// on wide screens. Padding on one side moves the centre the other way by half
+// its size.
 function globePadding(map: MapLibreMap, panel: HTMLElement | null) {
   if (isWideScreen(map)) {
-    const leftPadding = panel === null ? 0 : panel.offsetLeft + panel.offsetWidth / 2
-    return { top: 0, bottom: 0, left: leftPadding, right: 0 }
+    const slidePx = selectionShiftPx(map, panel) * SLIDE_SHARE
+    return { top: 0, bottom: 0, left: 2 * slidePx, right: 0 }
   }
   const raisePx = map.getContainer().clientHeight * PHONE_GLOBE_RAISE
   return { top: 0, bottom: 2 * raisePx, left: 0, right: 0 }
@@ -415,6 +433,7 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         isWide ? 0 : panelBottomPadding(map),
         FOCUS_DURATION_MS,
         globePadding(map, panelRef.current),
+        selectionTurnPx(map, panelRef.current),
       )
       // Not if it finished at once (as with reduced motion).
       if (map.isMoving()) flightToSelectionRef.current = fly
@@ -437,9 +456,12 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         FOCUS_TOP_PADDING,
         // The same as the top on wide screens, so the region is halfway down.
         isWideScreen(map) ? FOCUS_TOP_PADDING : panelBottomPadding(map),
-        FOCUS_PADDING,
+        // Turning the globe moves the region right after it is fitted, so the
+        // fit leaves room for that.
+        FOCUS_PADDING + selectionTurnPx(map, panelRef.current),
         FOCUS_DURATION_MS,
         globePadding(map, panelRef.current),
+        selectionTurnPx(map, panelRef.current),
       )
       // Not if it finished at once (as with reduced motion).
       if (map.isMoving()) flightToSelectionRef.current = fly
