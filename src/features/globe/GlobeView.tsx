@@ -45,7 +45,10 @@ function isPanelOpenInHistory(): boolean {
 
 // When a country is selected the globe turns to centre its main landmass in
 // the space not covered by the back button and info panel, and zooms to a
-// level set by the country's width and the screen width (focusZoom.ts). The padding is in pixels.
+// level set by the country's width and the screen width (focusZoom.ts). On wide
+// screens, where the panel only covers the bottom left, that space is
+// everything to the right of the panel (counted as half as wide as it is, see
+// globePadding), and the country sits halfway down the screen. The padding is in pixels.
 const FOCUS_PADDING = 24
 const FOCUS_TOP_PADDING = 72
 const FOCUS_DURATION_MS = 1200
@@ -55,6 +58,27 @@ const PANEL_BOTTOM_MARGIN = 16
 // height above the middle, so less of it is under an open info panel.
 // The other globes stay centred.
 const PHONE_GLOBE_RAISE = 0.05
+// How long the globe takes to slide back to the middle of a wide screen when
+// the panel closes.
+const RECENTRE_DURATION_MS = 500
+
+function isWideScreen(map: MapLibreMap): boolean {
+  return map.getContainer().clientWidth >= WIDE_SCREEN_MIN_PX
+}
+
+// The map padding that puts the globe's centre where it belongs: a little
+// above the middle on phones, and in the middle of the space to the right of
+// the panel (if it is open) on wide screens. The panel is counted as half as
+// wide as it is, by choice, so the globe isn't pushed as far to the right.
+// Padding on one side moves the centre the other way by half its size.
+function globePadding(map: MapLibreMap, panel: HTMLElement | null) {
+  if (isWideScreen(map)) {
+    const leftPadding = panel === null ? 0 : panel.offsetLeft + panel.offsetWidth / 2
+    return { top: 0, bottom: 0, left: leftPadding, right: 0 }
+  }
+  const raisePx = map.getContainer().clientHeight * PHONE_GLOBE_RAISE
+  return { top: 0, bottom: 2 * raisePx, left: 0, right: 0 }
+}
 
 // Every country and territory on the map, for the search box.
 const SEARCH_PLACES = searchPlacesFromShapes(COUNTRY_SHAPES)
@@ -101,7 +125,7 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
   // state: hover changes often and only affects the map.
   const hoveredGroupIdRef = useRef<string | null>(null)
   // Starts the flight to the selected country or region again, while that
-  // flight is under way; null once it ends. See updateRaise.
+  // flight is under way; null once it ends. See updateGlobePadding.
   const flightToSelectionRef = useRef<(() => void) | null>(null)
   // The map's current zoom level, shown for debugging on the dev server only,
   // while the dev menu's switch is on.
@@ -291,19 +315,16 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     // loaded. Read once, like the setting itself.
     if (!isRoundingHeatmaps) map.once('load', () => setHeatmapsRounded(map, false))
 
-    // Bottom padding moves the map's centre up by half its height. Set again
-    // when the screen is resized (e.g. a phone turned sideways, or its
+    // Set again when the screen is resized (e.g. a phone turned sideways, or its
     // keyboard closing after a search). setPadding stops any animation, so a
     // flight to the selection that was under way is started again.
-    function updateRaise() {
+    function updateGlobePadding() {
       const interruptedFlight = flightToSelectionRef.current
-      const isPhone = map.getContainer().clientWidth < WIDE_SCREEN_MIN_PX
-      const raisePx = isPhone ? map.getContainer().clientHeight * PHONE_GLOBE_RAISE : 0
-      map.setPadding({ top: 0, bottom: 2 * raisePx, left: 0, right: 0 })
+      map.setPadding(globePadding(map, panelRef.current))
       interruptedFlight?.()
     }
-    updateRaise()
-    map.on('resize', updateRaise)
+    updateGlobePadding()
+    map.on('resize', updateGlobePadding)
     // Any movement ending (finished, stopped, or interrupted by a drag) ends
     // the flight to the selection.
     map.on('moveend', () => {
@@ -364,7 +385,7 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     }
   }, [selectedIndex])
 
-  // The space at the bottom of the map taken by the open panel, in pixels. The
+  // On phones, the space at the bottom of the map taken by the open panel, in pixels. The
   // panel must already be on screen, so it can be measured.
   function panelBottomPadding(map: MapLibreMap): number {
     const mapHeight = map.getContainer().clientHeight
@@ -386,7 +407,15 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
     const country = selectedIndex
     function fly() {
       if (map === null) return
-      flyToCountry(map, country, FOCUS_TOP_PADDING, panelBottomPadding(map), FOCUS_DURATION_MS)
+      const isWide = isWideScreen(map)
+      flyToCountry(
+        map,
+        country,
+        isWide ? 0 : FOCUS_TOP_PADDING,
+        isWide ? 0 : panelBottomPadding(map),
+        FOCUS_DURATION_MS,
+        globePadding(map, panelRef.current),
+      )
       // Not if it finished at once (as with reduced motion).
       if (map.isMoving()) flightToSelectionRef.current = fly
     }
@@ -406,9 +435,11 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
         map,
         groupId,
         FOCUS_TOP_PADDING,
-        panelBottomPadding(map),
+        // The same as the top on wide screens, so the region is halfway down.
+        isWideScreen(map) ? FOCUS_TOP_PADDING : panelBottomPadding(map),
         FOCUS_PADDING,
         FOCUS_DURATION_MS,
+        globePadding(map, panelRef.current),
       )
       // Not if it finished at once (as with reduced motion).
       if (map.isMoving()) flightToSelectionRef.current = fly
@@ -422,6 +453,15 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
       }
     }
   }, [selectedGroupId])
+
+  // When the panel closes on a wide screen, slide the globe back to the middle.
+  // Only wide screens have left padding, and only while the panel is open.
+  const isPanelOpen = selectedIndex !== null || selectedGroupId !== null
+  useEffect(() => {
+    const map = mapRef.current
+    if (isPanelOpen || map === null || map.getPadding().left === 0) return
+    map.easeTo({ padding: globePadding(map, null), duration: RECENTRE_DURATION_MS })
+  }, [isPanelOpen])
 
   const selectedCountry = selectedIndex === null ? null : COUNTRY_SHAPES[selectedIndex]
 

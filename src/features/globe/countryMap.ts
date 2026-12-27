@@ -4,6 +4,7 @@ import {
   setWorkerUrl,
   type ExpressionSpecification,
   type LayerSpecification,
+  type PaddingOptions,
   type PointLike,
   type StyleSpecification,
 } from 'maplibre-gl'
@@ -616,6 +617,7 @@ export function setGroupFeatureState(
 // sidePadding at the left and right. It goes no closer than a country of the
 // same width would (focusZoom.ts), so small regions don't fill the screen:
 // large regions are limited by the fit, and smaller ones by that curve.
+// For mapPadding, see flyToCountries.
 export function flyToGroup(
   map: MapLibreMap,
   groupId: string,
@@ -623,16 +625,19 @@ export function flyToGroup(
   bottomPadding: number,
   sidePadding: number,
   durationMs: number,
+  mapPadding?: PaddingOptions,
 ) {
   const codes = countryIndicesInGroup(groupId).flatMap(
     (index) => COUNTRY_SHAPES[index].isoAlpha3 ?? [],
   )
-  flyToCountries(map, codes, topPadding, bottomPadding, sidePadding, durationMs)
+  flyToCountries(map, codes, topPadding, bottomPadding, sidePadding, durationMs, mapPadding)
 }
 
 // Like flyToGroup, for any list of countries (ISO alpha-3 codes). Longitudes
 // are measured from the first country (see regionBounds), so it should be the
-// one the view is about.
+// one the view is about. If mapPadding is given, the map's own padding (which
+// moves the whole globe on the screen) changes to it during the flight, and the
+// other paddings are counted from inside it.
 export function flyToCountries(
   map: MapLibreMap,
   isoAlpha3Codes: string[],
@@ -640,12 +645,18 @@ export function flyToCountries(
   bottomPadding: number,
   sidePadding: number,
   durationMs: number,
+  mapPadding?: PaddingOptions,
 ) {
   const shapes = isoAlpha3Codes.map((isoAlpha3) => ({
     isoAlpha3,
     geometry: wholeCountryGeometry(COUNTRY_SHAPES, isoAlpha3),
   }))
-  map.fitBounds(regionBounds(shapes), {
+  // cameraForBounds fits to the map's current padding, so the new padding is
+  // set while it measures, then put back for the flight to change smoothly.
+  // Nothing is drawn in between.
+  const oldMapPadding = { ...map.getPadding() }
+  if (mapPadding !== undefined) map.setPadding(mapPadding)
+  const camera = map.cameraForBounds(regionBounds(shapes), {
     padding: { top: topPadding, bottom: bottomPadding, left: sidePadding, right: sidePadding },
     maxZoom: focusZoomFor(
       null,
@@ -653,8 +664,11 @@ export function flyToCountries(
       map.getContainer().clientWidth >= WIDE_SCREEN_MIN_PX,
       regionCentre(shapes)[1],
     ),
-    duration: durationMs,
   })
+  if (mapPadding !== undefined) map.setPadding(oldMapPadding)
+  // MapLibre has already warned if the countries can't fit.
+  if (camera === undefined) return
+  map.flyTo({ ...camera, padding: mapPadding ?? oldMapPadding, duration: durationMs })
 }
 
 // Antarctica's position in COUNTRY_SHAPES.
@@ -741,12 +755,17 @@ export function countryLabelPosition(isoAlpha3: string): [number, number] {
 // topPadding and bottomPadding (pixels), and zooms to a level set by the
 // country's width and the screen width (focusZoom.ts). Used both when a
 // country is tapped on the globe screen and after a flashcard location answer.
+// If mapPadding is given, the map's own padding changes to it during the flight.
+// Use that, not an offset, to move a country a long way from the middle: an
+// offset turns the globe, so the country would be seen near its edge, while
+// padding moves the whole globe.
 export function flyToCountry(
   map: MapLibreMap,
   countryIndex: number,
   topPadding: number,
   bottomPadding: number,
   durationMs: number,
+  mapPadding?: PaddingOptions,
 ) {
   const shape = COUNTRY_SHAPES[countryIndex]
   const geometry = framedGeometry(countryIndex)
@@ -762,6 +781,7 @@ export function flyToCountry(
     // Moves the country from the middle of the screen to the middle of the
     // space between the top padding and the bottom padding.
     offset: [0, (topPadding - bottomPadding) / 2],
+    padding: mapPadding ?? map.getPadding(),
     duration: durationMs,
   })
 }
