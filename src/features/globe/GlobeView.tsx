@@ -26,6 +26,7 @@ import {
 import { CountryInfoPanel } from './CountryInfoPanel'
 import { CountrySearch } from './CountrySearch'
 import { WIDE_SCREEN_MIN_PX } from './focusZoom'
+import { latitudeZoomOut } from './latitudeZoom'
 import { GlobeSettings } from './GlobeSettings'
 import { loadExtraGlobeDataLayers } from '../../shared/settings'
 import { RegionInfoPanel } from './RegionInfoPanel'
@@ -58,10 +59,6 @@ const PANEL_BOTTOM_MARGIN = 16
 // height above the middle, so less of it is under an open info panel.
 // The other globes stay centred.
 const PHONE_GLOBE_RAISE = 0.05
-// How long the globe takes to slide back to the middle of a wide screen when
-// the panel closes.
-const RECENTRE_DURATION_MS = 500
-
 // On wide screens the selection is moved right of the middle partly by sliding
 // the whole globe and partly by turning it. This is the share done by sliding:
 // 1 only slides the globe, and 0 only turns it.
@@ -96,6 +93,39 @@ function globePadding(map: MapLibreMap, panel: HTMLElement | null) {
   }
   const raisePx = map.getContainer().clientHeight * PHONE_GLOBE_RAISE
   return { top: 0, bottom: 2 * raisePx, left: 0, right: 0 }
+}
+
+// The map's zoom level as it would be at the equator, so the same number means
+// the same size of globe at any latitude (see latitudeZoom.ts). The zoom shown
+// by the dev menu's switch is lower than this away from the equator.
+function equatorZoom(map: MapLibreMap): number {
+  return map.getZoom() + latitudeZoomOut(map.getCenter().lat)
+}
+
+// Zooming out after closing the panel has slid the globe back to the middle by
+// this zoom level (equatorZoom).
+const SLID_BACK_ZOOM = 2.5
+
+// Closer than this to the zoom where the slide ends counts as being there.
+const SLIDE_END_TOLERANCE = 0.01
+
+// Closing the panel on a wide screen leaves the globe where it slid to. Zooming
+// out from oldZoom to newZoom (equatorZoom) then slides it back to the middle
+// by the same proportion of the way to SLID_BACK_ZOOM. If the panel was closed
+// further out than that (e.g. a large region), the slide ends when fully zoomed
+// out instead.
+function slideGlobeBack(map: MapLibreMap, oldZoom: number, newZoom: number) {
+  const padding = map.getPadding()
+  // MapLibre's minimum zoom is given for the equator (see zoomLimits.ts).
+  const endZoom = oldZoom > SLID_BACK_ZOOM ? SLID_BACK_ZOOM : map.getMinZoom()
+  // Only wide screens have left padding. With no zooming out left to slide
+  // during, the globe stays put rather than jumping.
+  if (!padding.left || oldZoom - endZoom < SLIDE_END_TOLERANCE) return
+  const left = padding.left * (Math.max(newZoom - endZoom, 0) / (oldZoom - endZoom))
+  // Not map.setPadding, which would stop the zoom that is under way. This is
+  // internal to MapLibre (its own setMaxZoom uses it), so check it still works
+  // after updating MapLibre.
+  map._camera.applyTransformChange((transform) => transform.setPadding({ ...padding, left }))
 }
 
 // Every country and territory on the map, for the search box.
@@ -349,6 +379,17 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
       flightToSelectionRef.current = null
     })
 
+    let lastZoom = equatorZoom(map)
+    map.on('zoom', () => {
+      const newZoom = equatorZoom(map)
+      // Not during a flight to a selection, which sets the padding itself.
+      const isPanelClosed = panelRef.current === null
+      if (isPanelClosed && flightToSelectionRef.current === null && newZoom < lastZoom) {
+        slideGlobeBack(map, lastZoom, newZoom)
+      }
+      lastZoom = newZoom
+    })
+
     // Tapping a country selects it (or its region); tapping the ocean closes
     // the info panel.
     map.on('click', (event) => {
@@ -475,15 +516,6 @@ export default function GlobeView({ onBack, initialCountryCode, backLabel }: Glo
       }
     }
   }, [selectedGroupId])
-
-  // When the panel closes on a wide screen, slide the globe back to the middle.
-  // Only wide screens have left padding, and only while the panel is open.
-  const isPanelOpen = selectedIndex !== null || selectedGroupId !== null
-  useEffect(() => {
-    const map = mapRef.current
-    if (isPanelOpen || map === null || map.getPadding().left === 0) return
-    map.easeTo({ padding: globePadding(map, null), duration: RECENTRE_DURATION_MS })
-  }, [isPanelOpen])
 
   const selectedCountry = selectedIndex === null ? null : COUNTRY_SHAPES[selectedIndex]
 
